@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Transaction;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Transaction\StoreBillingRequest;
+use App\Models\Billing;
+use App\Models\Company;
+use App\Models\Vehicle;
+use App\Services\Transaction\BillingService;
+use Illuminate\Http\Request;
+
+class BillingController extends Controller
+{
+    public function __construct(
+        protected BillingService $billingService
+    ) {}
+
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            return $this->billingService->getDatatableData();
+        }
+
+        return view('transaction.billings.index');
+    }
+
+    public function create()
+    {
+        $companies = Company::active()->orderBy('name')->get();
+        return view('transaction.billings.create', compact('companies'));
+    }
+
+    public function store(StoreBillingRequest $request)
+    {
+        try {
+            $billing = $this->billingService->createBilling($request->validated());
+            return redirect()->route('transaction.billings.show', $billing->id)
+                ->with('success', 'Tagihan berhasil dibuat. Silakan periksa rincian tagihan.');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Gagal membuat tagihan: ' . $e->getMessage());
+        }
+    }
+
+    public function show(Billing $billing)
+    {
+        $billing->load(['company', 'items.vehicle.vehicleType', 'generatedBy', 'payments']);
+        return view('transaction.billings.show', compact('billing'));
+    }
+
+    public function destroy(Billing $billing)
+    {
+        // Cancel billing instead of deleting
+        try {
+            $this->billingService->cancelBilling($billing->id);
+            return redirect()->route('transaction.billings.index')->with('success', 'Tagihan berhasil dibatalkan.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal membatalkan tagihan: ' . $e->getMessage());
+        }
+    }
+
+    // Ajax endpoint to get vehicles for a company
+    public function getVehicles(Request $request)
+    {
+        $companyId = $request->query('company_id');
+        if (!$companyId) {
+            return response()->json([]);
+        }
+
+        $vehicles = Vehicle::with('tariff')
+            ->active()
+            ->where('company_id', $companyId)
+            ->get()
+            ->map(function ($vehicle) {
+                return [
+                    'id' => $vehicle->id,
+                    'plate_number' => $vehicle->plate_number,
+                    'route' => $vehicle->route ?? '-',
+                    'tariff_amount' => $vehicle->tariff ? $vehicle->tariff->amount : 0,
+                    'tariff_amount_formatted' => $vehicle->tariff ? 'Rp ' . number_format($vehicle->tariff->amount, 0, ',', '.') : 'Belum diatur'
+                ];
+            });
+
+        return response()->json($vehicles);
+    }
+}
