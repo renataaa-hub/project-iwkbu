@@ -1,6 +1,6 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('counters.edit')
-        <button type="button" class="btn btn-sm btn-info text-white" onclick="editCounter({{ $counter->toJson() }})" title="Edit Loket">
+        <button type="button" class="btn btn-sm btn-info text-white" onclick='editCounter(@json($counter))' title="Edit Loket">
             <i class="fas fa-edit"></i>
         </button>
     @endcan

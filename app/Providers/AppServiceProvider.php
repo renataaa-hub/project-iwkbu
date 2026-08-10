@@ -45,5 +45,6 @@ class AppServiceProvider extends ServiceProvider
 
         \App\Models\Billing::observe(\App\Observers\BillingObserver::class);
         \App\Models\Payment::observe(\App\Observers\PaymentObserver::class);
+        \App\Models\DocumentUpload::observe(\App\Observers\DocumentUploadObserver::class);
     }
 }

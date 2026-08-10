@@ -1,6 +1,6 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('branches.edit')
-        <button type="button" class="btn btn-sm btn-info text-white" onclick="editBranch({{ $branch->toJson() }})" title="Edit Cabang">
+        <button type="button" class="btn btn-sm btn-info text-white" onclick='editBranch(@json($branch))' title="Edit Cabang">
             <i class="fas fa-edit"></i>
         </button>
     @endcan

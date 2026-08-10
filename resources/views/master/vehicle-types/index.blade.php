@@ -81,33 +81,33 @@
     function editVehicleType(vehicleType) {
         let updateUrl = `{{ route('master.vehicle-types.update', ':id') }}`.replace(':id', vehicleType.id);
         
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Jenis Kendaraan: \${vehicleType.name}</h5>
+                            <h5 class="modal-title">Edit Jenis Kendaraan: ${vehicleType.name}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="mb-3">
                                     <label class="form-label">Kode Jenis <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="code" value="\${vehicleType.code}" required maxlength="50">
+                                    <input type="text" class="form-control" name="code" value="${vehicleType.code}" required maxlength="50">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Nama Jenis <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="name" value="\${vehicleType.name}" required maxlength="255">
+                                    <input type="text" class="form-control" name="name" value="${vehicleType.name}" required maxlength="255">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Deskripsi</label>
-                                    <textarea class="form-control" name="description" rows="3">\${vehicleType.description || ''}</textarea>
+                                    <textarea class="form-control" name="description" rows="3">${vehicleType.description || ''}</textarea>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${vehicleType.is_active ? 'checked' : ''}>
+                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${vehicleType.is_active ? 'checked' : ''}>
                                         <label class="form-check-label">Jenis Kendaraan Aktif</label>
                                     </div>
                                 </div>
@@ -120,11 +120,11 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+         
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

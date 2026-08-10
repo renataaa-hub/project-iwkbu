@@ -120,55 +120,55 @@
             roleOptions += `<option value="{{ $role->name }}" ${userRoles.includes("{{ $role->name }}") ? 'selected' : ''}>{{ ucfirst(str_replace('-', ' ', $role->name)) }}</option>`;
         @endforeach
 
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit User: \${user.name}</h5>
+                            <h5 class="modal-title">Edit User: ${user.name}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" name="name" value="\${user.name}" required maxlength="255">
+                                        <input type="text" class="form-control" name="name" value="${user.name}" required maxlength="255">
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Email <span class="text-danger">*</span></label>
-                                        <input type="email" class="form-control" name="email" value="\${user.email}" required maxlength="255">
+                                        <input type="email" class="form-control" name="email" value="${user.email}" required maxlength="255">
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Password Baru (Opsional)</label>
-                                        <input type="password" class="form-control" name="password" minlength="8" placeholder="Isi jika ingin diubah">
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">Konfirmasi Password Baru</label>
-                                        <input type="password" class="form-control" name="password_confirmation" minlength="8" placeholder="Ulangi password baru">
-                                    </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password Baru</label>
+                                    <input type="password" class="form-control" name="password" minlength="8" placeholder="Biarkan kosong jika tidak ingin mengubah password">
                                 </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Konfirmasi Password Baru</label>
+                                    <input type="password" class="form-control" name="password_confirmation" minlength="8" placeholder="Ulangi password baru">
+                                </div>
+                                <hr class="my-4">
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label">Cabang</label>
-                                        <select class="form-select" name="branch_id">
-                                            \${branchOptions}
+                                        <label class="form-label">Cabang <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="branch_id" required>
+                                            <option value="">-- Pilih Cabang --</option>
+                                            ${branchOptions}
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label">Role <span class="text-danger">*</span></label>
+                                        <label class="form-label">Role Akses <span class="text-danger">*</span></label>
                                         <select class="form-select" name="roles[]" required>
-                                            \${roleOptions}
+                                            ${roleOptions}
                                         </select>
                                     </div>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${user.is_active ? 'checked' : ''}>
+                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${user.is_active ? 'checked' : ''}>
                                         <label class="form-check-label">User Aktif</label>
                                     </div>
                                 </div>
@@ -181,11 +181,10 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

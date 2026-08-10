@@ -123,56 +123,47 @@
         let updateUrl = `{{ route('master.tariffs.update', ':id') }}`.replace(':id', tariff.id);
         
         let vtOptions = '';
+        let vehicleTypeOptions = '';
         @foreach($vehicleTypes as $vt)
-            vtOptions += `<option value="{{ $vt->id }}" ${tariff.vehicle_type_id == {{ $vt->id }} ? 'selected' : ''}>{{ $vt->name }}</option>`;
+            vehicleTypeOptions += `<option value="{{ $vt->id }}" ${tariff.vehicle_type_id == {{ $vt->id }} ? 'selected' : ''}>{{ $vt->name }}</option>`;
         @endforeach
 
         let formattedAmount = formatRupiah(tariff.amount.toString());
 
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Tarif: \${tariff.code}</h5>
+                            <h5 class="modal-title">Edit Tarif: ${tariff.code}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="mb-3">
                                     <label class="form-label">Jenis Kendaraan <span class="text-danger">*</span></label>
                                     <select class="form-select" name="vehicle_type_id" required>
                                         <option value="">-- Pilih Jenis Kendaraan --</option>
-                                        \${vtOptions}
+                                        ${vehicleTypeOptions}
                                     </select>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Kode Tarif <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="code" value="\${tariff.code}" required maxlength="50">
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Nama Tarif <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="name" value="\${tariff.name}" required maxlength="255">
+                                    <input type="text" class="form-control" name="code" value="${tariff.code}" required maxlength="50">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Nominal Tarif (Rp) <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="edit_amount" name="amount" value="\${formattedAmount}" required>
-                                </div>
-                                <div class="row mb-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Mulai Berlaku <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control" name="effective_date" value="\${tariff.effective_date}" required>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Rp</span>
+                                        <input type="text" class="form-control format-rupiah" name="amount" value="${tariff.amount}" required>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Selesai Berlaku</label>
-                                        <input type="date" class="form-control" name="end_date" value="\${tariff.end_date || ''}">
-                                    </div>
+                                    <div class="form-text">Masukkan angka saja. Contoh: 150000</div>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${tariff.is_active ? 'checked' : ''}>
+                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${tariff.is_active ? 'checked' : ''}>
                                         <label class="form-check-label">Tarif Aktif</label>
                                     </div>
                                 </div>
@@ -185,7 +176,7 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
         
@@ -193,8 +184,7 @@
             this.value = formatRupiah(this.value);
         });
 
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

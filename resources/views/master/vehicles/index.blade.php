@@ -169,7 +169,7 @@
             counterOptions += `<option value="{{ $counter->id }}" ${vehicle.counter_id == {{ $counter->id }} ? 'selected' : ''}>{{ $counter->branch->name }} - {{ $counter->name }}</option>`;
         @endforeach
 
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
@@ -245,7 +245,7 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
         

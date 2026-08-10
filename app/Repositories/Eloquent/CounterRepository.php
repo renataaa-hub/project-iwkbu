@@ -17,7 +17,7 @@ class CounterRepository extends BaseRepository implements CounterRepositoryInter
     {
         return $this->model->newQuery()
             ->with('branch:id,name') // Eager load branch
-            ->withCount('vehicles')
-            ->select('counters.*');
+            ->select('counters.*')
+            ->withCount('vehicles');
     }
 }

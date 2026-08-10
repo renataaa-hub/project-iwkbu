@@ -1,6 +1,6 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('billings.view')
-        <a href="{{ route('transaction.billings.show', $billing->id) }}" class="btn btn-sm btn-info text-white" title="Lihat Detail">
+        <a href="{{ route('transaction.billings.show', $billing->id) }}" class="btn btn-sm btn-info text-white mr-2" title="Lihat Detail">
             <i class="fas fa-eye"></i>
         </a>
     @endcan

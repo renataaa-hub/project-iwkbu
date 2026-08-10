@@ -82,17 +82,18 @@
                                 </th>
                                 <th>Nomor Polisi</th>
                                 <th>Trayek / Rute</th>
+                                <th class="text-center">Bln Nunggak</th>
                                 <th class="text-end">Tarif Tagihan (Rp)</th>
                             </tr>
                         </thead>
                         <tbody id="vehiclesTbody">
                             <tr>
-                                <td colspan="4" class="text-center text-muted">Pilih perusahaan terlebih dahulu</td>
+                                <td colspan="5" class="text-center text-muted">Pilih perusahaan terlebih dahulu</td>
                             </tr>
                         </tbody>
                         <tfoot class="table-light d-none" id="vehiclesTfoot">
                             <tr>
-                                <th colspan="3" class="text-end">Total Tagihan:</th>
+                                <th colspan="4" class="text-end">Total Tagihan:</th>
                                 <th class="text-end" id="totalAmount">Rp 0</th>
                             </tr>
                         </tfoot>
@@ -174,6 +175,7 @@
                         <td class="text-center">${checkbox}</td>
                         <td>${v.plate_number}</td>
                         <td>${v.route}</td>
+                        <td class="text-center">${v.arrears_months} Bulan</td>
                         <td class="text-end">${v.tariff_amount_formatted}</td>
                     </tr>
                 `;

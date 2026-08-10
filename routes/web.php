@@ -61,10 +61,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('master')->name('master.')->group(function () {
         Route::resource('branches', Master\BranchController::class);
         Route::resource('counters', Master\CounterController::class);
-        Route::resource('companies', Master\CompanyController::class);
-        Route::resource('vehicle-types', Master\VehicleTypeController::class);
-        Route::resource('tariffs', Master\TariffController::class);
-        Route::resource('vehicles', Master\VehicleController::class);
+        Route::resource('companies', \App\Http\Controllers\Master\CompanyController::class);
+        Route::resource('vehicle-types', \App\Http\Controllers\Master\VehicleTypeController::class);
+        Route::resource('tariffs', \App\Http\Controllers\Master\TariffController::class);
+        Route::resource('vehicles', \App\Http\Controllers\Master\VehicleController::class);
+        
+        // Documents Upload
+        Route::get('documents/{document}/download', [\App\Http\Controllers\Master\DocumentUploadController::class, 'download'])->name('documents.download');
+        Route::post('documents/{document}/execute', [\App\Http\Controllers\Master\DocumentUploadController::class, 'execute'])->name('documents.execute');
+        Route::resource('documents', \App\Http\Controllers\Master\DocumentUploadController::class)->only(['index', 'store', 'show', 'destroy']);
     });
 
     // ---------------------------------------------------------

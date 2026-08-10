@@ -33,7 +33,10 @@ class Vehicle extends Model
         'route',
         'registration_date',
         'expiry_date',
+        'arrears_months',
+        'payment_status',
         'is_active',
+        'vehicle_status',
     ];
 
     protected function casts(): array

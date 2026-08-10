@@ -1,7 +1,7 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('roles.edit')
         @if($role->name !== 'super-admin' || auth()->user()->hasRole('super-admin'))
-        <button type="button" class="btn btn-sm btn-info text-white" onclick="editRole({{ $role->toJson() }}, {{ json_encode($role->permissions->pluck('name')->toArray()) }})" title="Edit Role">
+        <button type="button" class="btn btn-sm btn-info text-white" onclick='editRole(@json($role), @json($role->permissions->pluck("name")->toArray()))' title="Edit Role">
             <i class="fas fa-edit"></i>
         </button>
         @endif

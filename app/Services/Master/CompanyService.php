@@ -22,6 +22,9 @@ class CompanyService
             ->addColumn('action', function (Company $company) {
                 return view('master.companies._action', compact('company'))->render();
             })
+            ->addColumn('vehicles_count', function (Company $company) {
+                return $company->vehicles_count ?? 0;
+            })
             ->editColumn('is_active', function (Company $company) {
                 if ($company->is_active) {
                     return '<span class="badge bg-success">Aktif</span>';

@@ -22,6 +22,7 @@ class RepositoryServiceProvider extends ServiceProvider
         \App\Repositories\Contracts\RoleRepositoryInterface::class => \App\Repositories\Eloquent\RoleRepository::class,
         \App\Repositories\Contracts\BillingRepositoryInterface::class => \App\Repositories\Eloquent\BillingRepository::class,
         \App\Repositories\Contracts\PaymentRepositoryInterface::class => \App\Repositories\Eloquent\PaymentRepository::class,
+        \App\Repositories\Contracts\DocumentUploadRepositoryContract::class => \App\Repositories\Eloquent\DocumentUploadRepository::class,
     ];
 
     /**

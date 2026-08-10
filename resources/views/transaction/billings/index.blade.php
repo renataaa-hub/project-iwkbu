@@ -15,11 +15,22 @@
             <x-slot name="header">
                 <div class="d-flex justify-content-between align-items-center">
                     <h3 class="card-title fw-semibold">Daftar Seluruh Tagihan</h3>
-                    @can('billings.create')
-                        <a href="{{ route('transaction.billings.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus me-1"></i> Buat Tagihan Baru
-                        </a>
-                    @endcan
+                    <div class="d-flex align-items-center">
+                        <select id="filterBillingStatus" class="form-control form-control-sm mr-2" style="width: 180px;">
+                            <option value="">Semua Status</option>
+                            <option value="PAID">Lunas</option>
+                            <option value="UNPAID">Belum Lunas</option>
+                            <option value="PARTIAL">Bayar Sebagian</option>
+                        </select>
+                        <button type="button" id="btnApplyFilter" class="btn btn-secondary btn-sm mr-3" style="margin-right: 15px;">
+                            Terapkan
+                        </button>
+                        @can('billings.create')
+                            <a href="{{ route('transaction.billings.create') }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i> Buat Tagihan Baru
+                            </a>
+                        @endcan
+                    </div>
                 </div>
             </x-slot>
 
@@ -40,3 +51,16 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Append extra data to DataTables request
+    window.datatableDataCallback_billing_table = function(d) {
+        d.status = $('#filterBillingStatus').val();
+    };
+
+    $('#btnApplyFilter').click(function() {
+        $('#billing-table').DataTable().ajax.reload();
+    });
+</script>
+@endpush

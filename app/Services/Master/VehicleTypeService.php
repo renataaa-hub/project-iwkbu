@@ -22,6 +22,9 @@ class VehicleTypeService
             ->addColumn('action', function (VehicleType $vehicleType) {
                 return view('master.vehicle-types._action', compact('vehicleType'))->render();
             })
+            ->addColumn('vehicles_count', function (VehicleType $vehicleType) {
+                return $vehicleType->vehicles_count ?? 0;
+            })
             ->editColumn('is_active', function (VehicleType $vehicleType) {
                 if ($vehicleType->is_active) {
                     return '<span class="badge bg-success">Aktif</span>';

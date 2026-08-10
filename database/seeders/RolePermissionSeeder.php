@@ -31,6 +31,11 @@ class RolePermissionSeeder extends Seeder
         // =========================================================
 
         $permissions = [
+            // Master Documents (Upload Kendaraan Excel)
+            'documents.view',
+            'documents.upload',
+            'documents.delete',
+
             // User Management
             'users.view',
             'users.create',

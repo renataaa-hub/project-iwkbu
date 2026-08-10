@@ -97,15 +97,15 @@
     $(document).on('change', '.group-checkbox', function() {
         let isChecked = $(this).is(':checked');
         let groupId = $(this).attr('id').replace('group_', '');
-        $(`.group-item-\${groupId}`).prop('checked', isChecked);
+        $(`.group-item-${groupId}`).prop('checked', isChecked);
     });
 
     $(document).on('change', '.permission-checkbox', function() {
         let groupClass = Array.from(this.classList).find(c => c.startsWith('group-item-'));
         if (groupClass) {
             let groupId = groupClass.replace('group-item-', '');
-            let allChecked = $(`.group-item-\${groupId}`).length === $(`.group-item-\${groupId}:checked`).length;
-            $(`#group_\${groupId}`).prop('checked', allChecked);
+            let allChecked = $(`.group-item-${groupId}`).length === $(`.group-item-${groupId}:checked`).length;
+            $(`#group_${groupId}`).prop('checked', allChecked);
         }
     });
 
@@ -121,55 +121,55 @@
                 let isChecked = rolePermissions.includes("{{ $permission->name }}");
                 if(!isChecked) groupAllChecked = false;
                 
-                groupItems += \`
+                groupItems += `
                     <div class="form-check mb-1">
-                        <input class="form-check-input permission-checkbox-edit group-item-edit-{{ $group }}" type="checkbox" name="permissions[]" value="{{ $permission->name }}" id="edit_perm_{{ $permission->id }}" \${isChecked ? 'checked' : ''}>
+                        <input class="form-check-input permission-checkbox-edit group-item-edit-{{ $group }}" type="checkbox" name="permissions[]" value="{{ $permission->name }}" id="edit_perm_{{ $permission->id }}" ${isChecked ? 'checked' : ''}>
                         <label class="form-check-label" for="edit_perm_{{ $permission->id }}">
                             {{ explode('.', $permission->name)[1] ?? $permission->name }}
                         </label>
                     </div>
-                \`;
+                `;
             @endforeach
             
-            permissionsHtml += \`
+            permissionsHtml += `
                 <div class="col-md-3 mb-4">
                     <div class="card shadow-none border h-100">
                         <div class="card-header bg-light py-2">
                             <div class="form-check">
-                                <input class="form-check-input group-checkbox-edit" type="checkbox" id="edit_group_{{ $group }}" \${groupAllChecked ? 'checked' : ''}>
+                                <input class="form-check-input group-checkbox-edit" type="checkbox" id="edit_group_{{ $group }}" ${groupAllChecked ? 'checked' : ''}>
                                 <label class="form-check-label fw-bold" for="edit_group_{{ $group }}">
                                     {{ ucfirst($group) }}
                                 </label>
                             </div>
                         </div>
                         <div class="card-body py-2">
-                            \${groupItems}
+                            ${groupItems}
                         </div>
                     </div>
                 </div>
-            \`;
+            `;
         @endforeach
 
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Role: \${role.name}</h5>
+                            <h5 class="modal-title">Edit Role: ${role.name}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="mb-3">
                                     <label class="form-label">Nama Role <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="name" value="\${role.name}" required maxlength="255" \${role.name === 'super-admin' ? 'readonly' : ''}>
+                                    <input type="text" class="form-control" name="name" value="${role.name}" required maxlength="255" ${role.name === 'super-admin' ? 'readonly' : ''}>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Permissions</label>
                                     <div class="row">
-                                        \${permissionsHtml}
+                                        ${permissionsHtml}
                                     </div>
                                 </div>
                                 <div class="text-end mt-4">
@@ -181,7 +181,7 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
 
@@ -189,20 +189,19 @@
         $('.group-checkbox-edit').on('change', function() {
             let isChecked = $(this).is(':checked');
             let groupId = $(this).attr('id').replace('edit_group_', '');
-            $(`.group-item-edit-\${groupId}`).prop('checked', isChecked);
+            $(`.group-item-edit-${groupId}`).prop('checked', isChecked);
         });
 
         $('.permission-checkbox-edit').on('change', function() {
             let groupClass = Array.from(this.classList).find(c => c.startsWith('group-item-edit-'));
             if (groupClass) {
                 let groupId = groupClass.replace('group-item-edit-', '');
-                let allChecked = $(`.group-item-edit-\${groupId}`).length === $(`.group-item-edit-\${groupId}:checked`).length;
-                $(`#edit_group_\${groupId}`).prop('checked', allChecked);
+                let allChecked = $(`.group-item-edit-${groupId}`).length === $(`.group-item-edit-${groupId}:checked`).length;
+                $(`#edit_group_${groupId}`).prop('checked', allChecked);
             }
         });
 
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

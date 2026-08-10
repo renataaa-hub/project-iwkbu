@@ -1,8 +1,8 @@
 {{-- Sidebar --}}
 <aside class="main-sidebar elevation-0">
     {{-- Brand Logo --}}
-    <a href="{{ route('dashboard') }}" class="brand-link text-decoration-none">
-        <i class="fas fa-shield-alt ml-1 mr-2" style="font-size:18px; color:#63b3ed;"></i>
+    <a href="{{ route('dashboard') }}" class="brand-link text-decoration-none d-flex align-items-center">
+        <img src="{{ asset('images/logo-jr.png') }}" alt="Logo Jasa Raharja" class="ml-1 mr-2" style="width: 32px; height: 32px; object-fit: contain;">
         <span class="brand-text">
             IWKBU
             <small class="d-block" style="font-size:10px; color:#718096; margin-top:-2px;">Monitoring & Penagihan</small>
@@ -79,6 +79,15 @@
                     <a href="{{ route('master.vehicles.index') }}" class="nav-link {{ request()->routeIs('master.vehicles.*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-bus"></i>
                         <p>Kendaraan</p>
+                    </a>
+                </li>
+                @endcan
+
+                @can('documents.view')
+                <li class="nav-item">
+                    <a href="{{ route('master.documents.index') }}" class="nav-link {{ request()->routeIs('master.documents.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-file-excel"></i>
+                        <p>Upload Data Kendaraan</p>
                     </a>
                 </li>
                 @endcan

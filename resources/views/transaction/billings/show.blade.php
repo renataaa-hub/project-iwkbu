@@ -115,8 +115,9 @@
                                 <th class="text-center" style="width: 5%">No</th>
                                 <th>No. Polisi</th>
                                 <th>Jenis Kendaraan</th>
-                                <th>Trayek / Rute</th>
-                                <th class="text-end" style="width: 20%">Tarif (Rp)</th>
+                                <th>Tarif / Bln</th>
+                                <th class="text-center">Bln Nunggak</th>
+                                <th class="text-end" style="width: 20%">Total (Rp)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -124,8 +125,9 @@
                             <tr>
                                 <td class="text-center">{{ $index + 1 }}</td>
                                 <td>{{ $item->plate_number }}</td>
-                                <td>{{ $item->vehicle->vehicleType->name ?? '-' }}</td>
-                                <td>{{ $item->route }}</td>
+                                <td>{{ $item->vehicle->vehicleType->name ?? '-' }}<br><small class="text-muted">{{ $item->route }}</small></td>
+                                <td>Rp {{ number_format($item->vehicle->tariff->amount ?? 0, 0, ',', '.') }}</td>
+                                <td class="text-center">{{ $item->vehicle->arrears_months > 0 ? $item->vehicle->arrears_months : 1 }} Bulan</td>
                                 <td class="text-end">{{ $item->formatted_amount }}</td>
                             </tr>
                             @endforeach

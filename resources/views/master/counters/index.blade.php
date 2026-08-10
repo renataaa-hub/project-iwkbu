@@ -96,40 +96,40 @@
             branchOptions += `<option value="{{ $branch->id }}" ${counter.branch_id == {{ $branch->id }} ? 'selected' : ''}>{{ $branch->name }}</option>`;
         @endforeach
 
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Loket: \${counter.name}</h5>
+                            <h5 class="modal-title">Edit Loket: ${counter.name}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="mb-3">
                                     <label class="form-label">Cabang <span class="text-danger">*</span></label>
                                     <select class="form-select" name="branch_id" required>
                                         <option value="">-- Pilih Cabang --</option>
-                                        \${branchOptions}
+                                        ${branchOptions}
                                     </select>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Kode Loket <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="code" value="\${counter.code}" required maxlength="50">
+                                    <input type="text" class="form-control" name="code" value="${counter.code}" required maxlength="50">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Nama Loket <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="name" value="\${counter.name}" required maxlength="255">
+                                    <input type="text" class="form-control" name="name" value="${counter.name}" required maxlength="255">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-                                    <textarea class="form-control" name="address" rows="3" required>\${counter.address}</textarea>
+                                    <textarea class="form-control" name="address" rows="3" required>${counter.address}</textarea>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${counter.is_active ? 'checked' : ''}>
+                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${counter.is_active ? 'checked' : ''}>
                                         <label class="form-check-label">Loket Aktif</label>
                                     </div>
                                 </div>
@@ -142,11 +142,10 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

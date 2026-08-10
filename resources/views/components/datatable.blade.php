@@ -1,4 +1,4 @@
-@props(['id', 'url' => '', 'columns' => []])
+@props(['id', 'url' => '', 'columns' => [], 'responsive' => true, 'scrollX' => false])
 
 <table id="{{ $id }}" class="table table-bordered table-striped table-hover w-100 {{ $attributes->get('class') }}">
     <thead>
@@ -17,7 +17,8 @@
 <script>
     $(function () {
         let tableConfig = {
-            responsive: true,
+            responsive: {{ $responsive ? 'true' : 'false' }},
+            scrollX: {{ $scrollX ? 'true' : 'false' }},
             autoWidth: false,
             language: {
                 url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json',
@@ -28,7 +29,18 @@
         @if($url)
             tableConfig.processing = true;
             tableConfig.serverSide = true;
-            tableConfig.ajax = "{{ $url }}";
+            tableConfig.ajax = {
+                url: "{{ $url }}",
+                data: function(d) {
+                    let callbackName = 'datatableDataCallback_' + '{{ str_replace('-', '_', $id) }}';
+                    if (typeof window[callbackName] === 'function') {
+                        window[callbackName](d);
+                    } else if (typeof window.datatableDataCallback === 'function') {
+                        window.datatableDataCallback(d);
+                    }
+                    return d;
+                }
+            };
             tableConfig.columns = [
                 @foreach($columns as $col)
                     { 

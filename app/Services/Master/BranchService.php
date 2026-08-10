@@ -25,6 +25,9 @@ class BranchService
             ->addColumn('action', function (Branch $branch) {
                 return view('master.branches._action', compact('branch'))->render();
             })
+            ->addColumn('counters_count', function (Branch $branch) {
+                return $branch->counters_count ?? 0;
+            })
             ->editColumn('is_active', function (Branch $branch) {
                 if ($branch->is_active) {
                     return '<span class="badge bg-success">Aktif</span>';

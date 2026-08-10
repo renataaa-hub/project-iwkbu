@@ -25,6 +25,9 @@ class CounterService
             ->addColumn('action', function (Counter $counter) {
                 return view('master.counters._action', compact('counter'))->render();
             })
+            ->addColumn('vehicles_count', function (Counter $counter) {
+                return $counter->vehicles_count ?? 0;
+            })
             ->editColumn('is_active', function (Counter $counter) {
                 if ($counter->is_active) {
                     return '<span class="badge bg-success">Aktif</span>';

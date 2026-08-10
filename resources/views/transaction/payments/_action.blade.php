@@ -1,11 +1,11 @@
-<div class="d-flex justify-content-center gap-1">
-    <a href="{{ route('transaction.billings.show', $payment->billing_id) }}" class="btn btn-sm btn-info text-white" title="Lihat Detail Tagihan & Pembayaran">
+<div class="d-flex justify-content-center" style="gap: 10px;">
+    <a href="{{ route('transaction.billings.show', $payment->billing_id) }}" class="btn btn-sm btn-info text-white mr-2" title="Lihat Detail Tagihan & Pembayaran">
         <i class="fas fa-eye"></i>
     </a>
 
     @can('payments.verify')
         @if($payment->status->value === 'pending')
-        <button type="button" class="btn btn-sm btn-success" onclick="verifyPayment({{ $payment->id }})" title="Verifikasi Pembayaran">
+        <button type="button" class="btn btn-sm btn-success mr-2" onclick="verifyPayment({{ $payment->id }})" title="Verifikasi Pembayaran">
             <i class="fas fa-check-circle"></i>
         </button>
         @endif

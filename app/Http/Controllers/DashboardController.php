@@ -12,8 +12,17 @@ use Illuminate\Http\Request;
  */
 class DashboardController extends Controller
 {
+    public function __construct(
+        protected \App\Services\DashboardService $dashboardService
+    ) {}
+
     public function index(Request $request)
     {
-        return view('dashboard.index');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $trendYear = $request->input('trend_year');
+
+        $data = $this->dashboardService->getDashboardData($startDate, $endDate, $trendYear);
+        return view('dashboard.index', $data);
     }
 }

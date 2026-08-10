@@ -16,7 +16,7 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
     public function getDatatableQuery(): Builder
     {
         return $this->model->newQuery()
-            ->withCount('vehicles')
-            ->select('companies.*');
+            ->select('companies.*')
+            ->withCount('vehicles');
     }
 }

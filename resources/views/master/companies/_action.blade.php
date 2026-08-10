@@ -1,6 +1,6 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('companies.edit')
-        <button type="button" class="btn btn-sm btn-info text-white" onclick="editCompany({{ $company->toJson() }})" title="Edit Perusahaan">
+        <button type="button" class="btn btn-sm btn-info text-white" onclick='editCompany(@json($company))' title="Edit Perusahaan">
             <i class="fas fa-edit"></i>
         </button>
     @endcan

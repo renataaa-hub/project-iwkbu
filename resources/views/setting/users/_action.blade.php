@@ -1,7 +1,7 @@
-<div class="d-flex justify-content-center gap-1">
+<div class="d-flex justify-content-center" style="gap: 10px;">
     @can('users.edit')
         @if(auth()->id() !== $user->id)
-        <button type="button" class="btn btn-sm btn-info text-white" onclick="editUser({{ $user->toJson() }}, {{ json_encode($user->roles->pluck('name')->toArray()) }})" title="Edit User">
+        <button type="button" class="btn btn-sm btn-info text-white" onclick='editUser(@json($user), @json($user->roles->pluck("name")->toArray()))' title="Edit User">
             <i class="fas fa-edit"></i>
         </button>
         @else

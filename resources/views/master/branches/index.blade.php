@@ -139,43 +139,43 @@
         // It's better to fetch via ajax if the modal is complex, but this is simple enough.
         // Wait, x-modal won't compile in JS string literal. I must use standard Bootstrap HTML.
         
-        let bsModalHtml = \`
+        let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Cabang: \${branch.name}</h5>
+                            <h5 class="modal-title">Edit Cabang: ${branch.name}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="mb-3">
                                     <label class="form-label">Kode Cabang <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="code" value="\${branch.code}" required maxlength="50">
+                                    <input type="text" class="form-control" name="code" value="${branch.code}" required maxlength="50">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Nama Cabang <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="name" value="\${branch.name}" required maxlength="255">
+                                    <input type="text" class="form-control" name="name" value="${branch.name}" required maxlength="255">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-                                    <textarea class="form-control" name="address" rows="3" required>\${branch.address}</textarea>
+                                    <textarea class="form-control" name="address" rows="3" required>${branch.address}</textarea>
                                 </div>
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Nomor Telepon</label>
-                                        <input type="text" class="form-control" name="phone" value="\${branch.phone || ''}" maxlength="50">
+                                        <input type="text" class="form-control" name="phone" value="${branch.phone || ''}" maxlength="50">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Email</label>
-                                        <input type="email" class="form-control" name="email" value="\${branch.email || ''}" maxlength="255">
+                                        <input type="email" class="form-control" name="email" value="${branch.email || ''}" maxlength="255">
                                     </div>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${branch.is_active ? 'checked' : ''}>
+                                        <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${branch.is_active ? 'checked' : ''}>
                                         <label class="form-check-label">Cabang Aktif</label>
                                     </div>
                                 </div>
@@ -188,11 +188,10 @@
                     </div>
                 </div>
             </div>
-        \`;
+        `;
 
         $('#editModalContainer').html(bsModalHtml);
-        let modal = new bootstrap.Modal(document.getElementById('editModal'));
-        modal.show();
+        $('#editModal').modal('show');
     }
 </script>
 @endpush

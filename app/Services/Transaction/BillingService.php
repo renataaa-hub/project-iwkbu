@@ -18,6 +18,10 @@ class BillingService
     public function getDatatableData()
     {
         $query = $this->billingRepository->getDatatableQuery();
+        
+        if (request()->has('status') && request('status') != '') {
+            $query->where('billings.status', request('status'));
+        }
 
         return datatables()->eloquent($query)
             ->addIndexColumn()

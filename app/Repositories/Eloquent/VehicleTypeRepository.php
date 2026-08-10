@@ -16,7 +16,7 @@ class VehicleTypeRepository extends BaseRepository implements VehicleTypeReposit
     public function getDatatableQuery(): Builder
     {
         return $this->model->newQuery()
-            ->withCount('vehicles')
-            ->select('vehicle_types.*');
+            ->select('vehicle_types.*')
+            ->withCount('vehicles');
     }
 }

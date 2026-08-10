@@ -72,12 +72,17 @@ class BillingController extends Controller
             ->where('company_id', $companyId)
             ->get()
             ->map(function ($vehicle) {
+                // Calculate total arrears based on arrears_months
+                $months = $vehicle->arrears_months > 0 ? $vehicle->arrears_months : 1;
+                $amount = $months * ($vehicle->tariff ? $vehicle->tariff->amount : 0);
+                
                 return [
                     'id' => $vehicle->id,
                     'plate_number' => $vehicle->plate_number,
                     'route' => $vehicle->route ?? '-',
-                    'tariff_amount' => $vehicle->tariff ? $vehicle->tariff->amount : 0,
-                    'tariff_amount_formatted' => $vehicle->tariff ? 'Rp ' . number_format($vehicle->tariff->amount, 0, ',', '.') : 'Belum diatur'
+                    'arrears_months' => $months,
+                    'tariff_amount' => $amount,
+                    'tariff_amount_formatted' => $amount > 0 ? 'Rp ' . number_format($amount, 0, ',', '.') : 'Belum diatur'
                 ];
             });
 
