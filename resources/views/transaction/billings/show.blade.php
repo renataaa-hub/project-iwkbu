@@ -42,6 +42,9 @@
                 <i class="fas fa-arrow-left me-1"></i> Kembali
             </a>
             <div>
+                <button type="button" class="btn btn-warning me-2" id="editModeBtn">
+                    <i class="fas fa-edit me-1"></i> Mode Edit (Word)
+                </button>
                 <button onclick="window.print()" class="btn btn-primary me-2">
                     <i class="fas fa-print me-1"></i> Cetak Tagihan
                 </button>
@@ -56,53 +59,45 @@
         </div>
 
         <x-card id="printArea">
-            <!-- Header Invoice -->
+            <!-- Kop Surat -->
+            <div class="row mb-4 align-items-center" style="border-bottom: 3px solid #000; padding-bottom: 15px;">
+                <div class="col-2 text-center">
+                    <img src="{{ asset('images/logo-jr.png') }}" alt="Logo Jasa Raharja" style="max-height: 90px; width: auto;">
+                </div>
+                <div class="col-8 text-center">
+                    <h4 class="fw-bold mb-1" style="color: #1e3a5f;">PT JASA RAHARJA</h4>
+                    <h6 class="fw-bold mb-1">KANTOR WILAYAH JAWA TIMUR</h6>
+                    <p class="mb-0 text-muted" style="font-size: 0.85rem;">
+                        Jl. Diponegoro No. 98 - 100, Surabaya, Jawa Timur 60241<br>
+                        Telp: (031) 5674063 | Email: jatim@jasaraharja.co.id
+                    </p>
+                </div>
+                <div class="col-2"></div>
+            </div>
+
+            <!-- Judul Surat -->
             <div class="row mb-4">
-                <div class="col-12 text-center border-bottom pb-3">
-                    <h2 class="fw-bold mb-0">TAGIHAN IWKBU</h2>
-                    <p class="text-muted mb-0">Jasa Raharja</p>
+                <div class="col-12 text-center">
+                    <h5 class="fw-bold text-decoration-underline mb-1">SURAT PENAGIHAN IWKBU</h5>
+                    <p class="fw-bold mb-0">Nomor: {{ $billing->billing_number }}</p>
                 </div>
             </div>
 
-            <!-- Info Perusahaan & Tagihan -->
+            <!-- Pengantar Surat -->
             <div class="row mb-4">
-                <div class="col-sm-6">
-                    <h6 class="fw-bold text-uppercase text-muted mb-3">Ditagihkan Kepada:</h6>
-                    <h5 class="fw-bold mb-1">{{ $billing->company->name }}</h5>
-                    <p class="mb-1">{{ $billing->company->address }}</p>
-                    <p class="mb-0">NPWP: {{ $billing->company->npwp ?? '-' }}</p>
-                    <p class="mb-0">Telp: {{ $billing->company->phone ?? '-' }}</p>
-                </div>
-                <div class="col-sm-6 text-sm-end mt-4 mt-sm-0">
-                    <h6 class="fw-bold text-uppercase text-muted mb-3">Informasi Tagihan:</h6>
-                    <table class="table table-sm table-borderless d-inline-block text-start" style="width: auto;">
-                        <tr>
-                            <td class="text-muted pe-3">No. Tagihan</td>
-                            <td class="fw-bold">: {{ $billing->billing_number }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted pe-3">Periode</td>
-                            <td class="fw-bold">: {{ $billing->period_label }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted pe-3">Tanggal Dibuat</td>
-                            <td class="fw-bold">: {{ $billing->generated_at->format('d/m/Y H:i') }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted pe-3">Status</td>
-                            <td class="fw-bold">: 
-                                @if($billing->status->value === 'paid')
-                                    <span class="text-success">LUNAS</span>
-                                @elseif($billing->status->value === 'partial')
-                                    <span class="text-warning">BAYAR SEBAGIAN</span>
-                                @elseif($billing->status->value === 'cancelled')
-                                    <span class="text-danger">DIBATALKAN</span>
-                                @else
-                                    <span class="text-danger">BELUM DIBAYAR</span>
-                                @endif
-                            </td>
-                        </tr>
-                    </table>
+                <div class="col-12">
+                    <p class="mb-1">Kepada Yth,</p>
+                    <h5 class="fw-bold mb-1">{{ $billing->company?->name ?? 'Perusahaan Tidak Ditemukan' }}</h5>
+                    <p class="mb-1">{{ $billing->company?->address ?? '-' }}</p>
+                    <p class="mb-4">NPWP: {{ $billing->company?->npwp ?? '-' }}</p>
+                    
+                    <p class="mb-2 text-justify">
+                        Dengan hormat,<br>
+                        Berdasarkan catatan sistem kami, bersama ini kami sampaikan bahwa perusahaan Saudara memiliki kewajiban pembayaran <strong>Iuran Wajib Kendaraan Bermotor Umum (IWKBU)</strong> untuk periode <strong>{{ $billing->period_label }}</strong>.
+                    </p>
+                    <p class="mb-3 text-justify">
+                        Adapun rincian kendaraan dan besaran tagihan yang harus diselesaikan adalah sebagai berikut:
+                    </p>
                 </div>
             </div>
 
@@ -159,15 +154,33 @@
             </div>
             @endif
 
-            <div class="row mt-5 pt-3">
-                <div class="col-4 text-center">
-                    <p class="mb-5">Dibuat Oleh,</p>
-                    <p class="fw-bold mb-0 text-decoration-underline">{{ $billing->generatedBy->name ?? 'System' }}</p>
+            <!-- Penutup Surat -->
+            <div class="row mt-4">
+                <div class="col-12 text-justify mb-4">
+                    <p>
+                        Status Tagihan Saat Ini: 
+                        @if($billing->status->value === 'paid')
+                            <strong class="text-success">LUNAS</strong>
+                        @elseif($billing->status->value === 'partial')
+                            <strong class="text-warning">BAYAR SEBAGIAN</strong>
+                        @elseif($billing->status->value === 'cancelled')
+                            <strong class="text-danger">DIBATALKAN</strong>
+                        @else
+                            <strong class="text-danger">BELUM DIBAYAR</strong>
+                        @endif
+                    </p>
+                    <p class="mb-2">
+                        Pembayaran dapat dilakukan melalui loket resmi kami atau melalui transfer antar bank. <strong>Mohon abaikan surat tagihan ini apabila Saudara telah melakukan pelunasan.</strong>
+                    </p>
+                    <p>Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja sama yang baik, kami ucapkan terima kasih.</p>
                 </div>
-                <div class="col-4"></div>
-                <div class="col-4 text-center">
-                    <p class="mb-5">Mengetahui,</p>
-                    <p class="fw-bold mb-0 text-decoration-underline">Pimpinan / Pejabat Berwenang</p>
+                
+                <div class="col-7"></div>
+                <div class="col-5 text-center mt-2">
+                    <p class="mb-1">Surabaya, {{ $billing->generated_at->format('d F Y') }}</p>
+                    <p class="fw-bold mb-5 pb-4">PT Jasa Raharja</p>
+                    <p class="fw-bold text-decoration-underline mb-0">{{ $billing->generatedBy->name ?? 'Petugas Berwenang' }}</p>
+                    <p class="mb-0">Petugas Jasa Raharja</p>
                 </div>
             </div>
         </x-card>
@@ -281,10 +294,33 @@
         </x-slot>
     </form>
 </x-modal>
+@endif
+@endcan
+
 
 @push('scripts')
 <script>
     $(document).ready(function() {
+        $('#editModeBtn').on('click', function() {
+            let printArea = document.getElementById('printArea');
+            let $btn = $(this);
+            
+            if (printArea.getAttribute('contenteditable') === "true") {
+                printArea.setAttribute('contenteditable', "false");
+                printArea.style.border = "";
+                printArea.style.backgroundColor = "";
+                $btn.html('<i class="fas fa-edit me-1"></i> Mode Edit (Word)');
+                $btn.removeClass('btn-secondary').addClass('btn-warning');
+            } else {
+                printArea.setAttribute('contenteditable', "true");
+                printArea.style.border = "2px dashed #ffc107";
+                printArea.style.backgroundColor = "#fffdf5";
+                printArea.focus();
+                $btn.html('<i class="fas fa-check me-1"></i> Selesai Edit');
+                $btn.removeClass('btn-warning').addClass('btn-secondary');
+            }
+        });
+
         // Format Rupiah function
         function formatRupiah(angka, prefix) {
             var number_string = angka.replace(/[^,\d]/g, '').toString(),
@@ -325,7 +361,5 @@
     });
 </script>
 @endpush
-@endif
-@endcan
 
 @endsection

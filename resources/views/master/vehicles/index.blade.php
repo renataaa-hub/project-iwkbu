@@ -63,7 +63,7 @@
                 <select class="form-select" id="counter_id" name="counter_id" required>
                     <option value="">-- Pilih Loket --</option>
                     @foreach($counters as $counter)
-                        <option value="{{ $counter->id }}" {{ old('counter_id') == $counter->id ? 'selected' : '' }}>{{ $counter->branch->name }} - {{ $counter->name }}</option>
+                        <option value="{{ $counter->id }}" {{ old('counter_id') == $counter->id ? 'selected' : '' }}>{{ $counter->branch?->name ?? 'Cabang Tidak Diketahui' }} - {{ $counter->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -166,7 +166,7 @@
 
         let counterOptions = '';
         @foreach($counters as $counter)
-            counterOptions += `<option value="{{ $counter->id }}" ${vehicle.counter_id == {{ $counter->id }} ? 'selected' : ''}>{{ $counter->branch->name }} - {{ $counter->name }}</option>`;
+            counterOptions += `<option value="{{ $counter->id }}" ${vehicle.counter_id == {{ $counter->id }} ? 'selected' : ''}>{{ $counter->branch?->name ?? 'Cabang Tidak Diketahui' }} - {{ $counter->name }}</option>`;
         @endforeach
 
         let bsModalHtml = `
