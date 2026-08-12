@@ -39,7 +39,7 @@
                     ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
                     ['data' => 'billing_number', 'name' => 'billing_number', 'label' => 'No. Tagihan', 'width' => '15%'],
                     ['data' => 'company.name', 'name' => 'company.name', 'label' => 'Perusahaan', 'width' => '20%'],
-                    ['data' => 'period', 'name' => 'billing_month', 'label' => 'Periode', 'width' => '10%', 'searchable' => false],
+                    ['data' => 'period', 'name' => 'generated_at', 'label' => 'Tanggal Tagihan', 'width' => '10%', 'searchable' => false],
                     ['data' => 'total_amount', 'name' => 'total_amount', 'label' => 'Total', 'width' => '10%', 'class' => 'text-end'],
                     ['data' => 'outstanding_amount', 'name' => 'outstanding_amount', 'label' => 'Sisa Tagihan', 'width' => '10%', 'class' => 'text-end'],
                     ['data' => 'status', 'name' => 'status', 'label' => 'Status', 'width' => '10%', 'class' => 'text-center'],

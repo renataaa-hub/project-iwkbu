@@ -19,7 +19,7 @@
             <form action="{{ route('transaction.billings.store') }}" method="POST" id="billingForm">
                 @csrf
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-12 mb-3">
                         <label for="company_id" class="form-label">Perusahaan Angkutan <span class="text-danger">*</span></label>
                         <select class="form-select" id="company_id" name="company_id" required>
                             <option value="">-- Pilih Perusahaan --</option>
@@ -27,26 +27,6 @@
                                 <option value="{{ $company->id }}" {{ old('company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label for="billing_month" class="form-label">Bulan Tagihan <span class="text-danger">*</span></label>
-                        <select class="form-select" id="billing_month" name="billing_month" required>
-                            @php
-                                $months = [
-                                    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                                    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                                    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-                                ];
-                                $currentMonth = date('n');
-                            @endphp
-                            @foreach($months as $num => $name)
-                                <option value="{{ $num }}" {{ (old('billing_month', $currentMonth) == $num) ? 'selected' : '' }}>{{ $name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <label for="billing_year" class="form-label">Tahun Tagihan <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="billing_year" name="billing_year" value="{{ old('billing_year', date('Y')) }}" required min="2000" max="2100">
                     </div>
                 </div>
                 

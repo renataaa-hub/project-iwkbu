@@ -15,10 +15,13 @@ class DashboardService
         $currentYear = $trendYear ?? date('Y');
         $currentMonth = date('m');
 
-        $availableYears = Billing::select('billing_year')
+        // Ambil tahun yang tersedia berdasarkan generated_at
+        $availableYears = Billing::selectRaw('EXTRACT(YEAR FROM generated_at)::integer as year')
+            ->whereNotNull('generated_at')
             ->distinct()
-            ->orderBy('billing_year', 'desc')
-            ->pluck('billing_year')
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn($y) => (string) $y)
             ->toArray();
             
         if (empty($availableYears)) {
@@ -112,14 +115,18 @@ class DashboardService
         $tagihan = array_fill(0, 12, 0);
         $terbayar = array_fill(0, 12, 0);
 
-        // Group by billing_month
-        $billings = Billing::where('billing_year', $year)
-            ->select('billing_month', DB::raw('SUM(total_amount) as total'), DB::raw('SUM(paid_amount) as paid'))
-            ->groupBy('billing_month')
+        // Group by bulan dari generated_at
+        $billings = Billing::whereYear('generated_at', $year)
+            ->select(
+                DB::raw('EXTRACT(MONTH FROM generated_at)::integer as month'),
+                DB::raw('SUM(total_amount) as total'),
+                DB::raw('SUM(paid_amount) as paid')
+            )
+            ->groupBy(DB::raw('EXTRACT(MONTH FROM generated_at)::integer'))
             ->get();
 
         foreach ($billings as $billing) {
-            $index = $billing->billing_month - 1;
+            $index = $billing->month - 1;
             if ($index >= 0 && $index < 12) {
                 $tagihan[$index] = (float) $billing->total;
                 $terbayar[$index] = (float) $billing->paid;

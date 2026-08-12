@@ -15,8 +15,6 @@ class StoreBillingRequest extends FormRequest
     {
         return [
             'company_id' => ['required', 'exists:companies,id'],
-            'billing_year' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'billing_month' => ['required', 'integer', 'min:1', 'max:12'],
             'vehicle_ids' => ['required', 'array', 'min:1'],
             'vehicle_ids.*' => ['exists:vehicles,id'],
             'notes' => ['nullable', 'string'],

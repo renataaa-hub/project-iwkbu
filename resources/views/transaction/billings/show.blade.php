@@ -93,7 +93,7 @@
                     
                     <p class="mb-2 text-justify">
                         Dengan hormat,<br>
-                        Berdasarkan catatan sistem kami, bersama ini kami sampaikan bahwa perusahaan Saudara memiliki kewajiban pembayaran <strong>Iuran Wajib Kendaraan Bermotor Umum (IWKBU)</strong> untuk periode <strong>{{ $billing->period_label }}</strong>.
+                        Berdasarkan catatan sistem kami, bersama ini kami sampaikan bahwa perusahaan Saudara memiliki kewajiban pembayaran <strong>Iuran Wajib Kendaraan Bermotor Umum (IWKBU)</strong> per tanggal <strong>{{ $billing->period_label }}</strong>.
                     </p>
                     <p class="mb-3 text-justify">
                         Adapun rincian kendaraan dan besaran tagihan yang harus diselesaikan adalah sebagai berikut:
