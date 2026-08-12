@@ -54,19 +54,15 @@ class BillingService
         DB::beginTransaction();
         try {
             $companyId = $data['company_id'];
-            $year = $data['billing_year'];
-            $month = $data['billing_month'];
             $vehicleIds = $data['vehicle_ids'];
 
-            // Cek apakah sudah ada tagihan untuk perusahaan di periode yang sama
+            // Cek apakah perusahaan masih memiliki tagihan yang belum lunas
             $existing = $this->billingRepository->getModel()->where([
                 'company_id' => $companyId,
-                'billing_year' => $year,
-                'billing_month' => $month,
-            ])->where('status', '!=', BillingStatus::CANCELLED)->first();
+            ])->whereIn('status', [BillingStatus::UNPAID, BillingStatus::PARTIAL])->first();
 
             if ($existing) {
-                throw new \Exception("Tagihan untuk perusahaan ini pada periode {$month}/{$year} sudah ada.");
+                throw new \Exception("Perusahaan ini masih memiliki tagihan yang belum lunas (No. {$existing->billing_number}). Harap selesaikan atau batalkan tagihan sebelumnya terlebih dahulu.");
             }
 
             // Dapatkan data kendaraan beserta tarif
@@ -96,11 +92,10 @@ class BillingService
                 ];
             }
 
+            $now = now();
             $billing = $this->billingRepository->create([
                 'company_id' => $companyId,
-                'billing_number' => $this->billingRepository->generateBillingNumber($year, $month),
-                'billing_year' => $year,
-                'billing_month' => $month,
+                'billing_number' => $this->billingRepository->generateBillingNumber(intval($now->format('Y')), intval($now->format('m'))),
                 'total_amount' => $totalAmount,
                 'paid_amount' => 0,
                 'outstanding_amount' => $totalAmount,

@@ -27,8 +27,6 @@ class Billing extends Model
     protected $fillable = [
         'company_id',
         'billing_number',
-        'billing_year',
-        'billing_month',
         'total_amount',
         'paid_amount',
         'outstanding_amount',
@@ -41,8 +39,6 @@ class Billing extends Model
     protected function casts(): array
     {
         return [
-            'billing_year' => 'integer',
-            'billing_month' => 'integer',
             'total_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'outstanding_amount' => 'decimal:2',
@@ -84,16 +80,7 @@ class Billing extends Model
     // SCOPES
     // =========================================================
 
-    public function scopeByPeriod($query, int $year, ?int $month = null)
-    {
-        $query->where('billing_year', $year);
-
-        if ($month !== null) {
-            $query->where('billing_month', $month);
-        }
-
-        return $query;
-    }
+    // Removed scopeByPeriod
 
     public function scopeByStatus($query, BillingStatus $status)
     {
@@ -126,12 +113,6 @@ class Billing extends Model
 
     public function getPeriodLabelAttribute(): string
     {
-        $months = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
-
-        return ($months[$this->billing_month] ?? '') . ' ' . $this->billing_year;
+        return $this->generated_at ? $this->generated_at->format('d F Y') : '-';
     }
 }
