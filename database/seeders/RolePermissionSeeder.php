@@ -122,6 +122,10 @@ class RolePermissionSeeder extends Seeder
             // Notifications
             'notifications.view',
             'notifications.manage',
+
+            // Rekap Pembayaran (manual)
+            'rekap-pembayaran.view',
+            'rekap-pembayaran.create',
         ];
 
         foreach ($permissions as $permission) {
@@ -155,6 +159,7 @@ class RolePermissionSeeder extends Seeder
             'imports.execute', 'imports.view',
             'audit-logs.view',
             'notifications.view', 'notifications.manage',
+            'rekap-pembayaran.view', 'rekap-pembayaran.create',
         ]);
 
         // Operator — input data harian
@@ -169,6 +174,7 @@ class RolePermissionSeeder extends Seeder
             'reports.view', 'reports.export',
             'imports.execute', 'imports.view',
             'notifications.view',
+            'rekap-pembayaran.view', 'rekap-pembayaran.create',
         ]);
 
         // Finance — verifikasi pembayaran dan laporan keuangan
@@ -185,6 +191,7 @@ class RolePermissionSeeder extends Seeder
             'dashboard.view',
             'reports.view', 'reports.export',
             'notifications.view',
+            'rekap-pembayaran.view',
         ]);
 
         // Manager — monitoring dan laporan

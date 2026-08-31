@@ -38,7 +38,7 @@
         <div class="small-box bg-white">
             <div class="inner">
                 <h3>Rp {{ number_format($totalBilledAllTime, 0, ',', '.') }}</h3>
-                <p>Total Tagihan (All Time)</p>
+                <p>Prefensi Pembayaran IWKBU</p>
             </div>
             <div class="icon">
                 <i class="fas fa-file-invoice-dollar"></i>

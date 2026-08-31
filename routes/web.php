@@ -53,6 +53,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('billings/get-vehicles', [Transaction\BillingController::class, 'getVehicles'])->name('billings.get_vehicles');
         Route::resource('billings', Transaction\BillingController::class);
         Route::resource('payments', Transaction\PaymentController::class)->only(['index', 'store', 'destroy']);
+
+        // Rekap Pembayaran (drill-down manual)
+        Route::prefix('rekap-pembayaran')->name('rekap-pembayaran.')->group(function () {
+            Route::get('/', [Transaction\RekapPembayaranController::class, 'index'])->name('index');
+            Route::get('/companies/{company}/vehicle-types', [Transaction\RekapPembayaranController::class, 'vehicles'])->name('vehicles');
+            Route::get('/companies/{company}/vehicle-types/{vehicleType}/vehicles', [Transaction\RekapPembayaranController::class, 'vehicleList'])->name('vehicle-list');
+            Route::post('/store', [Transaction\RekapPembayaranController::class, 'store'])->name('store');
+            Route::get('/history/{vehicle}', [Transaction\RekapPembayaranController::class, 'history'])->name('history');
+        });
     });
 
     // ---------------------------------------------------------

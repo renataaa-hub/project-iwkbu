@@ -77,6 +77,11 @@ class Vehicle extends Model
         return $this->hasMany(BillingItem::class);
     }
 
+    public function vehiclePayments(): HasMany
+    {
+        return $this->hasMany(VehiclePayment::class);
+    }
+
     // =========================================================
     // SCOPES
     // =========================================================

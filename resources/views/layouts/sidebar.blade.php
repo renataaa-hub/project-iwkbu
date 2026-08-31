@@ -117,7 +117,7 @@
                 @endcanany
 
                 {{-- Pembayaran --}}
-                @canany(['payments.view', 'payments.verify'])
+                @canany(['payments.view', 'payments.verify', 'rekap-pembayaran.view'])
                 <li class="nav-header">PEMBAYARAN</li>
 
                 @can('payments.view')
@@ -125,6 +125,15 @@
                     <a href="{{ route('transaction.payments.index') }}" class="nav-link {{ request()->routeIs('transaction.payments.*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-credit-card"></i>
                         <p>Pembayaran</p>
+                    </a>
+                </li>
+                @endcan
+
+                @can('rekap-pembayaran.view')
+                <li class="nav-item">
+                    <a href="{{ route('transaction.rekap-pembayaran.index') }}" class="nav-link {{ request()->routeIs('transaction.rekap-pembayaran.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-receipt"></i>
+                        <p>Rekap Pembayaran</p>
                     </a>
                 </li>
                 @endcan
