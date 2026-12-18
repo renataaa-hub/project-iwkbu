@@ -25,8 +25,15 @@ class BranchService
             ->addColumn('action', function (Branch $branch) {
                 return view('master.branches._action', compact('branch'))->render();
             })
-            ->addColumn('counters_count', function (Branch $branch) {
-                return $branch->counters_count ?? 0;
+            // Drill-down: Cabang → Perusahaan → Kendaraan
+            ->editColumn('name', function (Branch $branch) {
+                return '<a href="' . route('master.companies.index', ['branch_id' => $branch->id]) . '" class="fw-semibold">' . e($branch->name) . '</a>';
+            })
+            ->addColumn('companies_count', function (Branch $branch) {
+                return '<a href="' . route('master.companies.index', ['branch_id' => $branch->id]) . '">' . number_format($branch->companies_count ?? 0, 0, ',', '.') . '</a>';
+            })
+            ->addColumn('vehicles_count', function (Branch $branch) {
+                return '<a href="' . route('master.vehicles.index', ['branch_id' => $branch->id]) . '">' . number_format($branch->vehicles_count ?? 0, 0, ',', '.') . '</a>';
             })
             ->editColumn('is_active', function (Branch $branch) {
                 if ($branch->is_active) {
@@ -34,7 +41,7 @@ class BranchService
                 }
                 return '<span class="badge bg-danger">Nonaktif</span>';
             })
-            ->rawColumns(['action', 'is_active'])
+            ->rawColumns(['action', 'is_active', 'name', 'companies_count', 'vehicles_count'])
             ->make(true);
     }
 

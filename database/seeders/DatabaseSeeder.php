@@ -23,7 +23,6 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             SuperAdminSeeder::class,
             SettingSeeder::class,
-            BranchSeeder::class,
             VehicleTypeSeeder::class,
         ]);
     }

@@ -25,7 +25,7 @@ class UpdateBranchRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:50', Rule::unique('branches', 'code')->ignore($branchId)],
             'name' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string'],
+            'address' => ['nullable', 'string'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
             'is_active' => ['boolean'],

@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Model Counter — Loket pelayanan per cabang.
+ * Model Counter — Kode loket pendaftaran kendaraan (kolom LOKET di data).
+ *
+ * Tidak lagi memiliki menu sendiri; cabang disimpan langsung di kendaraan.
  *
  * Relasi:
  * - belongsTo Branch

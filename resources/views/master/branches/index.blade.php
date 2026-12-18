@@ -14,7 +14,8 @@
         <x-card>
             <x-slot name="header">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h3 class="card-title fw-semibold">Daftar Cabang Jasa Raharja</h3>
+                    <h3 class="card-title fw-semibold">Daftar Cabang / Wilayah</h3>
+                    <small class="text-muted d-block">Cabang dibuat otomatis dari kolom "NAMA CABANG / WILAYAH" saat sinkronisasi data kendaraan.</small>
                     @can('branches.create')
                         <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createModal">
                             <i class="fas fa-plus me-1"></i> Tambah Cabang
@@ -25,10 +26,11 @@
 
             <div class="table-responsive">
                 <x-datatable id="branch-table" :url="route('master.branches.index')" :columns="[
-                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
+                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => true, 'searchable' => false],
                     ['data' => 'code', 'name' => 'code', 'label' => 'Kode Cabang', 'width' => '15%'],
-                    ['data' => 'name', 'name' => 'name', 'label' => 'Nama Cabang', 'width' => '25%'],
-                    ['data' => 'counters_count', 'name' => 'counters_count', 'label' => 'Jml Loket', 'width' => '10%', 'searchable' => false],
+                    ['data' => 'name', 'name' => 'name', 'label' => 'Nama Cabang / Wilayah', 'width' => '30%'],
+                    ['data' => 'companies_count', 'name' => 'companies_count', 'label' => 'Jml Perusahaan', 'width' => '12%', 'searchable' => false, 'orderable' => false, 'class' => 'text-end'],
+                    ['data' => 'vehicles_count', 'name' => 'vehicles_count', 'label' => 'Jml Kendaraan', 'width' => '12%', 'searchable' => false, 'orderable' => false, 'class' => 'text-end'],
                     ['data' => 'is_active', 'name' => 'is_active', 'label' => 'Status', 'width' => '10%', 'class' => 'text-center'],
                     ['data' => 'action', 'name' => 'action', 'label' => 'Aksi', 'width' => '15%', 'orderable' => false, 'searchable' => false, 'class' => 'text-center']
                 ]">
@@ -45,15 +47,15 @@
         @csrf
         <div class="mb-3">
             <label for="code" class="form-label">Kode Cabang <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="code" name="code" value="{{ old('code') }}" required maxlength="50" placeholder="Contoh: B01">
+            <input type="text" class="form-control" id="code" name="code" value="{{ old('code') }}" required maxlength="50" placeholder="Contoh: CABANG_MALANG">
         </div>
         <div class="mb-3">
             <label for="name" class="form-label">Nama Cabang <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required maxlength="255" placeholder="Contoh: Cabang Utama Jakarta">
+            <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required maxlength="255" placeholder="Contoh: CABANG MALANG">
         </div>
         <div class="mb-3">
-            <label for="address" class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="address" name="address" rows="3" required>{{ old('address') }}</textarea>
+            <label for="address" class="form-label">Alamat Lengkap</label>
+            <textarea class="form-control" id="address" name="address" rows="3">{{ old('address') }}</textarea>
         </div>
         <div class="row mb-3">
             <div class="col-md-6">
@@ -107,8 +109,8 @@
                         <input type="text" class="form-control" id="edit_name" name="name" value="${branch.name}" required maxlength="255">
                     </div>
                     <div class="mb-3">
-                        <label for="edit_address" class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="edit_address" name="address" rows="3" required>${branch.address}</textarea>
+                        <label for="edit_address" class="form-label">Alamat Lengkap</label>
+                        <textarea class="form-control" id="edit_address" name="address" rows="3">${branch.address || ''}</textarea>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
@@ -160,8 +162,8 @@
                                     <input type="text" class="form-control" name="name" value="${branch.name}" required maxlength="255">
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-                                    <textarea class="form-control" name="address" rows="3" required>${branch.address}</textarea>
+                                    <label class="form-label">Alamat Lengkap</label>
+                                    <textarea class="form-control" name="address" rows="3">${branch.address || ''}</textarea>
                                 </div>
                                 <div class="row mb-3">
                                     <div class="col-md-6">

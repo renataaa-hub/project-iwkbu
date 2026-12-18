@@ -59,9 +59,9 @@ class BranchController extends Controller
     public function destroy(Branch $branch)
     {
         try {
-            // Cek apakah cabang memiliki loket yang masih aktif
-            if ($branch->counters()->exists()) {
-                return redirect()->back()->with('error', 'Gagal menghapus: Cabang ini masih memiliki loket yang terdaftar.');
+            // Cek apakah cabang masih memiliki kendaraan terdaftar
+            if ($branch->vehicles()->exists()) {
+                return redirect()->back()->with('error', 'Gagal menghapus: Cabang ini masih memiliki kendaraan yang terdaftar.');
             }
 
             $this->branchService->deleteBranch($branch->id);
