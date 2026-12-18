@@ -30,22 +30,35 @@
                             Total Baris: {{ number_format($document->total_rows, 0, ',', '.') }}
                         </div>
                     </div>
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('master.documents.index') }}" class="btn btn-secondary btn-sm">
-                            <i class="fas fa-arrow-left me-1"></i> Kembali
+                    <div class="d-flex">
+                        <a href="{{ route('master.documents.index') }}" class="btn btn-secondary btn-sm mr-2">
+                            <i class="fas fa-arrow-left mr-1"></i> Kembali
                         </a>
 
                         @if($document->status->value === \App\Enums\DocumentUploadStatus::COMPLETED->value)
                             <form action="{{ route('master.documents.execute', $document->id) }}" method="POST" id="form-execute-{{ $document->id }}">
                                 @csrf
                                 <button type="button" class="btn btn-primary btn-sm" onclick="confirmExecute('form-execute-{{ $document->id }}')">
-                                    <i class="fas fa-sync me-1"></i> Proses & Eksekusi Data
+                                    <i class="fas fa-sync mr-1"></i> Proses & Eksekusi Data
                                 </button>
                             </form>
                         @endif
                     </div>
                 </div>
             </x-slot>
+
+            @if($document->status->value === \App\Enums\DocumentUploadStatus::SYNCING->value)
+                <div class="card-body border-bottom bg-light" id="progress-container">
+                    <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-cogs fa-spin mr-2"></i> Sedang Menyinkronkan Data...</h5>
+                    <div class="progress mb-2" style="height: 25px; border-radius: 6px;">
+                        <div id="sync-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary fw-bold" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted font-weight-bold">
+                        <span id="sync-progress-text">Memproses 0 dari {{ number_format($document->total_rows, 0, ',', '.') }} baris...</span>
+                        <span id="sync-status-text"><i class="fas fa-circle-notch fa-spin mr-1"></i> Memuat status...</span>
+                    </div>
+                </div>
+            @endif
 
             <div class="table-responsive">
                 <x-datatable id="rows-table" :url="route('master.documents.show', $document->id)" :columns="[
@@ -54,6 +67,7 @@
                     ['data' => 'status_kendaraan', 'name' => 'status_kendaraan', 'label' => 'STATUS KENDARAAN'],
                     ['data' => 'kode_po', 'name' => 'kode_po', 'label' => 'KODE PO'],
                     ['data' => 'nama_po', 'name' => 'nama_po', 'label' => 'NAMA PO'],
+                    ['data' => 'nama_cabang', 'name' => 'nama_cabang', 'label' => 'NAMA CABANG / WILAYAH'],
                     ['data' => 'formula', 'name' => 'formula', 'label' => 'FORMULA'],
                     ['data' => 'tarif', 'name' => 'tarif', 'label' => 'TARIF', 'class' => 'text-end'],
                     ['data' => 'jenis_kendaraan', 'name' => 'jenis_kendaraan', 'label' => 'JENIS KENDARAAN'],
@@ -77,7 +91,7 @@
     function confirmExecute(formId) {
         Swal.fire({
             title: 'Eksekusi Data?',
-            text: "Data akan disinkronkan ke master data (Perusahaan, Loket, Kendaraan, dll). Proses ini membutuhkan waktu yang cukup lama. Lanjutkan?",
+            text: "Data akan disinkronkan ke master data (Perusahaan, Cabang, Kendaraan, dll). Proses ini membutuhkan waktu yang cukup lama. Lanjutkan?",
             icon: 'info',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -90,5 +104,39 @@
             }
         });
     }
+
+    @if($document->status->value === \App\Enums\DocumentUploadStatus::SYNCING->value)
+        document.addEventListener('DOMContentLoaded', function() {
+            let checkProgress = setInterval(function() {
+                fetch('{{ route('master.documents.progress', $document->id) }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        let progressBar = document.getElementById('sync-progress-bar');
+                        let progressText = document.getElementById('sync-progress-text');
+                        let statusText = document.getElementById('sync-status-text');
+                        
+                        if(progressBar) {
+                            progressBar.style.width = data.percentage + '%';
+                            progressBar.setAttribute('aria-valuenow', data.percentage);
+                            progressBar.textContent = data.percentage + '%';
+                        }
+                        
+                        if(progressText) {
+                            progressText.textContent = `Memproses ${new Intl.NumberFormat('id-ID').format(data.processed_rows)} dari ${new Intl.NumberFormat('id-ID').format(data.total_rows)} baris...`;
+                        }
+                        
+                        if(statusText) {
+                            statusText.innerHTML = `<i class="fas fa-circle-notch fa-spin mr-1"></i> ${data.status_label}`;
+                        }
+
+                        if (data.status === 'SYNCED' || data.status === 'FAILED') {
+                            clearInterval(checkProgress);
+                            window.location.reload();
+                        }
+                    })
+                    .catch(error => console.error('Error fetching progress:', error));
+            }, 1000); // Check every 1 second
+        });
+    @endif
 </script>
 @endpush

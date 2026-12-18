@@ -62,6 +62,42 @@ class DocumentUploadController extends Controller
         }
     }
 
+    public function progress(int $id)
+    {
+        $document = \App\Models\DocumentUpload::findOrFail($id);
+        
+        return response()->json([
+            'status' => $document->status->value,
+            'status_label' => $document->status->label(),
+            'processed_rows' => $document->processed_rows,
+            'total_rows' => $document->total_rows,
+            'percentage' => $document->total_rows > 0 
+                ? min(100, round(($document->processed_rows / $document->total_rows) * 100)) 
+                : 0
+        ]);
+    }
+
+    public function reset()
+    {
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () {
+                \Illuminate\Support\Facades\DB::statement('TRUNCATE TABLE collection_visit_photos, collection_visit_vehicles, collection_visits, payments, invoices, billing_items, billings, vehicles, companies, tariffs, vehicle_types, counters, document_upload_rows, document_uploads CASCADE;');
+                // Cabang tidak boleh di-TRUNCATE ... CASCADE: users.branch_id merujuk ke branches,
+                // sehingga seluruh akun pengguna akan ikut terhapus. Lepas relasinya lalu hapus biasa.
+                \Illuminate\Support\Facades\DB::table('users')->update(['branch_id' => null]);
+                \Illuminate\Support\Facades\DB::table('branches')->delete();
+            });
+            // File SPK bertanda tangan & foto kunjungan ikut dihapus agar tidak tertinggal tanpa data
+            \Illuminate\Support\Facades\Storage::disk('local')->deleteDirectory('visits');
+            
+            return redirect()->route('master.documents.index')
+                ->with('success', 'Seluruh data operasional berhasil di-reset menjadi 0.');
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Gagal melakukan reset data: ' . $e->getMessage());
+        }
+    }
+
     public function download(int $id)
     {
         try {
@@ -81,6 +117,9 @@ class DocumentUploadController extends Controller
                 return redirect()->back()
                     ->with('error', 'Hanya dokumen dengan status "Selesai" yang dapat dieksekusi.');
             }
+
+            // Set status to SYNCING immediately so UI can show progress bar
+            $document->update(['status' => \App\Enums\DocumentUploadStatus::SYNCING->value]);
 
             \App\Jobs\SyncDocumentUploadJob::dispatch($id);
 

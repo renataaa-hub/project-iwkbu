@@ -22,8 +22,11 @@ class VehicleTypeService
             ->addColumn('action', function (VehicleType $vehicleType) {
                 return view('master.vehicle-types._action', compact('vehicleType'))->render();
             })
+            ->editColumn('name', function (VehicleType $vehicleType) {
+                return '<a href="' . route('master.vehicles.index', ['vehicle_type_id' => $vehicleType->id]) . '" class="fw-semibold">' . e($vehicleType->name) . '</a>';
+            })
             ->addColumn('vehicles_count', function (VehicleType $vehicleType) {
-                return $vehicleType->vehicles_count ?? 0;
+                return '<a href="' . route('master.vehicles.index', ['vehicle_type_id' => $vehicleType->id]) . '">' . number_format($vehicleType->vehicles_count ?? 0, 0, ',', '.') . '</a>';
             })
             ->editColumn('is_active', function (VehicleType $vehicleType) {
                 if ($vehicleType->is_active) {
@@ -31,7 +34,7 @@ class VehicleTypeService
                 }
                 return '<span class="badge bg-danger">Nonaktif</span>';
             })
-            ->rawColumns(['action', 'is_active'])
+            ->rawColumns(['action', 'is_active', 'name', 'vehicles_count'])
             ->make(true);
     }
 

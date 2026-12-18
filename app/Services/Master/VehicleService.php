@@ -18,6 +18,13 @@ class VehicleService
         Log::info('Datatables Request URL:', ['url' => request()->fullUrl(), 'query' => request()->query()]);
         $query = $this->vehicleRepository->getDatatableQuery();
 
+        // Filter dari drill-down Cabang / Perusahaan / Jenis Kendaraan
+        foreach (['company_id', 'branch_id', 'vehicle_type_id'] as $column) {
+            if (request()->filled($column)) {
+                $query->where("vehicles.{$column}", request()->integer($column));
+            }
+        }
+
         if (request()->has('payment_status') && request('payment_status') != '') {
             $val = request('payment_status');
             Log::info("Applying filter payment_status = [{$val}]");
@@ -42,9 +49,9 @@ class VehicleService
                 return $vehicle->vehicleType?->name ?? '-';
             })
             ->addColumn('branch_counter', function (Vehicle $vehicle) {
-                $counter = $vehicle->counter;
-                if (!$counter) return '-';
-                return ($counter->branch?->name ?? 'Cabang Default') . ' - ' . $counter->name;
+                $branch = e($vehicle->branch?->name ?? '-');
+                $counter = $vehicle->counter?->code;
+                return $counter ? "{$branch}<br><small class=\"text-muted\">Loket {$counter}</small>" : $branch;
             })
             ->editColumn('registration_date', function (Vehicle $vehicle) {
                 return $vehicle->registration_date ? $vehicle->registration_date->format('d/m/Y') : '-';
@@ -73,7 +80,7 @@ class VehicleService
                 }
                 return '<span class="badge bg-secondary">Nonaktif</span>';
             })
-            ->rawColumns(['action', 'is_active', 'payment_status'])
+            ->rawColumns(['action', 'is_active', 'payment_status', 'branch_counter'])
             ->make(true);
     }
 

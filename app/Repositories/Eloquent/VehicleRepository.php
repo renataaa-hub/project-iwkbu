@@ -20,8 +20,8 @@ class VehicleRepository extends BaseRepository implements VehicleRepositoryInter
                 'company:id,name',
                 'vehicleType:id,name',
                 'tariff:id,name,amount',
-                'counter:id,name,branch_id',
-                'counter.branch:id,name'
+                'branch:id,name',
+                'counter:id,code'
             ])
             ->select('vehicles.*');
     }

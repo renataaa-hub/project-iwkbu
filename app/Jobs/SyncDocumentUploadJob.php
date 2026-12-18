@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use App\Models\DocumentUpload;
 use App\Models\DocumentUploadRow;
+use App\Models\Branch;
 use App\Models\Company;
 use App\Models\VehicleType;
 use App\Models\Tariff;
@@ -17,12 +18,20 @@ use App\Models\Vehicle;
 use App\Enums\DocumentUploadStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SyncDocumentUploadJob implements ShouldQueue
 {
     use Queueable, InteractsWithQueue, SerializesModels, Dispatchable;
 
     public $timeout = 3600; // 1 hour max
+
+    /**
+     * Cache cabang per nama selama satu kali sinkronisasi.
+     *
+     * @var array<string, int>
+     */
+    protected array $branchIds = [];
 
     public function __construct(
         protected int $documentUploadId
@@ -64,6 +73,10 @@ class SyncDocumentUploadJob implements ShouldQueue
             $document->update([
                 'status' => DocumentUploadStatus::SYNCED->value
             ]);
+
+            // Automatically generate billings from the newly synced vehicle data
+            // so the dashboard financial numbers are updated accurately.
+            \Illuminate\Support\Facades\Artisan::call('migrate:billings');
 
         } catch (\Exception $e) {
             Log::error('Error syncing document ID ' . $this->documentUploadId . ': ' . $e->getMessage());
@@ -122,25 +135,28 @@ class SyncDocumentUploadJob implements ShouldQueue
             );
         }
 
-        // 4. Resolve Counter
+        // 4. Resolve Branch (Nama Cabang / Wilayah)
+        $branchId = $this->resolveBranchId($row->nama_cabang);
+
+        // 5. Resolve Counter (kode loket)
         $counter = null;
         if (!empty($row->loket)) {
             $counter = Counter::firstOrCreate(
                 ['code' => $row->loket],
                 [
-                    'branch_id' => 1, // Fallback to branch 1
                     'name' => 'Loket ' . $row->loket,
                     'is_active' => true
                 ]
             );
         }
 
-        // 5. Upsert Vehicle
+        // 6. Upsert Vehicle
         if (!empty($row->nomor_polisi)) {
             $vehicle = Vehicle::updateOrCreate(
                 ['plate_number' => $row->nomor_polisi],
                 [
                     'company_id' => $company?->id,
+                    'branch_id' => $branchId,
                     'vehicle_type_id' => $vehicleType?->id,
                     'tariff_id' => $tariff?->id,
                     'counter_id' => $counter?->id,
@@ -148,9 +164,47 @@ class SyncDocumentUploadJob implements ShouldQueue
                     'expiry_date' => $row->akhir_berlaku,
                     'arrears_months' => (int) $row->jmlh_bulan_menunggak,
                     'payment_status' => $row->status_lunas_iwkbu,
+                    'vehicle_status' => $row->status_kendaraan ? strtoupper(trim($row->status_kendaraan)) : null,
                     'is_active' => true
                 ]
             );
         }
+    }
+
+    protected function resolveBranchId(?string $name): ?int
+    {
+        // Rapikan spasi ganda/berlebih, mis. "LOKET KANWIL " -> "LOKET KANWIL"
+        $name = preg_replace('/\s+/', ' ', trim((string) $name));
+        if ($name === '') {
+            return null;
+        }
+
+        if (!isset($this->branchIds[$name])) {
+            $branch = Branch::firstOrCreate(
+                ['name' => $name],
+                [
+                    'code' => $this->generateBranchCode($name),
+                    'is_active' => true,
+                ]
+            );
+            $this->branchIds[$name] = $branch->id;
+        }
+
+        return $this->branchIds[$name];
+    }
+
+    protected function generateBranchCode(string $name): string
+    {
+        // Kolom branches.code maksimal 20 karakter
+        $base = Str::upper(Str::slug($name, '_'));
+        $code = Str::limit($base, 20, '');
+        $suffix = 2;
+
+        while (Branch::withTrashed()->where('code', $code)->exists()) {
+            $tail = '_' . $suffix++;
+            $code = Str::limit($base, 20 - strlen($tail), '') . $tail;
+        }
+
+        return $code;
     }
 }

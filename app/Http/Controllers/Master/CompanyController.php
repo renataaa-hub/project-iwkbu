@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StoreCompanyRequest;
 use App\Http\Requests\Master\UpdateCompanyRequest;
+use App\Models\Branch;
 use App\Models\Company;
 use App\Services\Master\CompanyService;
 use Illuminate\Http\Request;
@@ -21,7 +22,9 @@ class CompanyController extends Controller
             return $this->companyService->getDatatableData();
         }
 
-        return view('master.companies.index');
+        return view('master.companies.index', [
+            'filterBranch' => $request->filled('branch_id') ? Branch::find($request->integer('branch_id')) : null,
+        ]);
     }
 
     public function store(StoreCompanyRequest $request)

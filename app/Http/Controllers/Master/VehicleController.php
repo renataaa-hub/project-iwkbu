@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StoreVehicleRequest;
 use App\Http\Requests\Master\UpdateVehicleRequest;
 use App\Models\Company;
-use App\Models\Counter;
+use App\Models\Branch;
 use App\Models\Tariff;
 use App\Models\Vehicle;
 use App\Models\VehicleType;
@@ -29,9 +29,16 @@ class VehicleController extends Controller
         $vehicleTypes = VehicleType::active()->orderBy('name')->get();
         // Hanya ambil tarif yang aktif
         $tariffs = Tariff::with('vehicleType')->active()->orderBy('name')->get();
-        $counters = Counter::with('branch')->active()->orderBy('name')->get();
+        $branches = Branch::active()->orderBy('name')->get();
 
-        return view('master.vehicles.index', compact('companies', 'vehicleTypes', 'tariffs', 'counters'));
+        // Konteks drill-down dari Cabang / Perusahaan / Jenis Kendaraan
+        $filterBranch = $request->filled('branch_id') ? Branch::find($request->integer('branch_id')) : null;
+        $filterCompany = $request->filled('company_id') ? Company::find($request->integer('company_id')) : null;
+        $filterVehicleType = $request->filled('vehicle_type_id') ? VehicleType::find($request->integer('vehicle_type_id')) : null;
+
+        return view('master.vehicles.index', compact(
+            'companies', 'vehicleTypes', 'tariffs', 'branches', 'filterBranch', 'filterCompany', 'filterVehicleType'
+        ));
     }
 
     public function store(StoreVehicleRequest $request)

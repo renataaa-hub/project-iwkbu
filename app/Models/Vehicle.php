@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * - belongsTo Company (perusahaan pemilik)
  * - belongsTo VehicleType (jenis kendaraan)
  * - belongsTo Tariff (tarif yang berlaku)
- * - belongsTo Counter (loket pendaftaran)
+ * - belongsTo Branch (Nama Cabang / Wilayah)
+ * - belongsTo Counter (kode loket pendaftaran)
  * - hasMany BillingItem (item tagihan)
  */
 class Vehicle extends Model
@@ -26,6 +27,7 @@ class Vehicle extends Model
 
     protected $fillable = [
         'company_id',
+        'branch_id',
         'vehicle_type_id',
         'tariff_id',
         'counter_id',
@@ -67,6 +69,11 @@ class Vehicle extends Model
         return $this->belongsTo(Tariff::class);
     }
 
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
     public function counter(): BelongsTo
     {
         return $this->belongsTo(Counter::class);
@@ -98,9 +105,7 @@ class Vehicle extends Model
 
     public function scopeByBranch($query, int $branchId)
     {
-        return $query->whereHas('counter', function ($q) use ($branchId) {
-            $q->where('branch_id', $branchId);
-        });
+        return $query->where('branch_id', $branchId);
     }
 
     public function scopeSearch($query, ?string $search)
