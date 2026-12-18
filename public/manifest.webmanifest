@@ -1,0 +1,27 @@
+{
+    "id": "/",
+    "name": "IWKBU Monitoring & Penagihan — Jasa Raharja Jatim",
+    "short_name": "IWKBU",
+    "description": "Monitoring dan penagihan IWKBU PT Jasa Raharja Kanwil Jawa Timur.",
+    "lang": "id",
+    "start_url": "/dashboard?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#ffffff",
+    "theme_color": "#1e3a5f",
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        {
+            "name": "On Going",
+            "short_name": "On Going",
+            "description": "Daftar kunjungan penagihan yang sedang berjalan",
+            "url": "/transaction/visits/ongoing?source=pwa",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}
