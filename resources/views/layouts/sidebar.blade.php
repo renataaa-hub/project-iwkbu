@@ -26,7 +26,7 @@
                 @endcan
 
                 {{-- Master Data --}}
-                @canany(['branches.view', 'counters.view', 'companies.view', 'vehicle-types.view', 'tariffs.view', 'vehicles.view'])
+                @canany(['branches.view', 'companies.view', 'vehicle-types.view', 'tariffs.view', 'vehicles.view'])
                 <li class="nav-header">MASTER DATA</li>
 
                 @can('branches.view')
@@ -34,15 +34,6 @@
                     <a href="{{ route('master.branches.index') }}" class="nav-link {{ request()->routeIs('master.branches.*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-building"></i>
                         <p>Cabang</p>
-                    </a>
-                </li>
-                @endcan
-
-                @can('counters.view')
-                <li class="nav-item">
-                    <a href="{{ route('master.counters.index') }}" class="nav-link {{ request()->routeIs('master.counters.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-store"></i>
-                        <p>Loket</p>
                     </a>
                 </li>
                 @endcan
@@ -94,14 +85,49 @@
                 @endcanany
 
                 {{-- Penagihan --}}
-                @canany(['billings.view', 'invoices.view'])
+                @canany(['billings.view', 'invoices.view', 'visits.view', 'visits.completed'])
                 <li class="nav-header">PENAGIHAN</li>
 
                 @can('billings.view')
-                <li class="nav-item">
-                    <a href="{{ route('transaction.billings.index') }}" class="nav-link {{ request()->routeIs('transaction.billings.*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('transaction.billings.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('transaction.billings.*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-file-invoice-dollar"></i>
-                        <p>Tagihan</p>
+                        <p>
+                            Tagihan
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('transaction.billings.index', ['status' => 'UNPAID']) }}" class="nav-link {{ request('status') === 'UNPAID' ? 'active' : '' }}">
+                                <i class="far fa-circle nav-icon text-danger"></i>
+                                <p>Belum Lunas</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                @endcan
+
+                @can('visits.view')
+                <li class="nav-item">
+                    <a href="{{ route('transaction.visits.ongoing') }}" class="nav-link {{ request()->routeIs('transaction.visits.ongoing') || (request()->routeIs('transaction.visits.*') && request()->route('visit')?->isOngoing()) ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-route"></i>
+                        <p>
+                            On Going
+                            @php $ongoingCount = \App\Models\CollectionVisit::ongoing()->count(); @endphp
+                            @if($ongoingCount > 0)
+                                <span class="badge bg-warning text-dark right">{{ $ongoingCount }}</span>
+                            @endif
+                        </p>
+                    </a>
+                </li>
+                @endcan
+
+                @can('visits.completed')
+                <li class="nav-item">
+                    <a href="{{ route('transaction.visits.completed') }}" class="nav-link {{ request()->routeIs('transaction.visits.completed') || (request()->routeIs('transaction.visits.*') && request()->route('visit') && !request()->route('visit')->isOngoing()) ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-clipboard-check"></i>
+                        <p>Data Selesai</p>
                     </a>
                 </li>
                 @endcan
