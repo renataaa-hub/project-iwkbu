@@ -51,6 +51,20 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Akun hasil pendaftaran baru bisa dipakai setelah diaktifkan Super Admin
+        $user = Auth::user();
+        if (! $user->is_active) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => $user->last_login_at
+                    ? 'Akun Anda dinonaktifkan. Hubungi Super Admin.'
+                    : 'Akun Anda belum diaktifkan. Tunggu persetujuan Super Admin.',
+            ]);
+        }
+
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
     }
 
     /**

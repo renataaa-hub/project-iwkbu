@@ -39,7 +39,9 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
+    Route::get('/dashboard/cabang/{branch}', [DashboardController::class, 'branch'])->middleware('can:dashboard.view')->name('dashboard.branch');
+    Route::get('/dashboard/perusahaan/{company}', [DashboardController::class, 'company'])->middleware('can:dashboard.view')->name('dashboard.company');
 
     // Profile (Laravel Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -50,26 +52,79 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // TRANSACTION
     // ---------------------------------------------------------
     Route::prefix('transaction')->name('transaction.')->group(function () {
-        Route::get('billings/get-vehicles', [Transaction\BillingController::class, 'getVehicles'])->name('billings.get_vehicles');
-        Route::resource('billings', Transaction\BillingController::class);
-        Route::resource('payments', Transaction\PaymentController::class)->only(['index', 'store', 'destroy']);
+        Route::get('billings/get-vehicles', [Transaction\BillingController::class, 'getVehicles'])
+            ->middleware('can:billings.view')->name('billings.get_vehicles');
+        Route::resource('billings', Transaction\BillingController::class)->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->middlewareFor(['index', 'show'], 'can:billings.view')
+            ->middlewareFor(['create', 'store'], 'can:billings.generate')
+            ->middlewareFor('destroy', 'can:billings.delete');
+        Route::resource('payments', Transaction\PaymentController::class)->only(['index', 'show', 'store', 'destroy'])
+            ->middlewareFor(['index', 'show'], 'can:payments.view')
+            ->middlewareFor('store', 'can:payments.create')
+            ->middlewareFor('destroy', 'can:payments.delete');
+        Route::get('payments/{payment}/proof', [Transaction\PaymentController::class, 'proof'])
+            ->middleware('can:payments.view')->name('payments.proof');
+        Route::post('payments/{payment}/verify', [Transaction\PaymentController::class, 'verify'])
+            ->middleware('can:payments.verify')->name('payments.verify');
+
+        // Kunjungan penagihan: tagihan dicetak -> On Going -> Data Selesai
+        Route::post('billings/{billing}/print', [Transaction\CollectionVisitController::class, 'markPrinted'])
+            ->middleware('can:visits.manage')->name('billings.print');
+
+        Route::prefix('visits')->name('visits.')->controller(Transaction\CollectionVisitController::class)->group(function () {
+            Route::get('ongoing', 'ongoing')->middleware('can:visits.view')->name('ongoing');
+            Route::get('completed', 'completed')->middleware('can:visits.completed')->name('completed');
+            Route::get('{visit}', 'show')->name('show');
+            Route::get('{visit}/report', 'report')->name('report');
+            Route::get('{visit}/letter/pdf', 'letterPdf')->name('letter.pdf');
+            Route::get('{visit}/signed-letter', 'signedLetter')->name('signed-letter.show');
+            Route::get('{visit}/photos/{photo}', 'photo')->name('photos.show');
+
+            Route::middleware('can:visits.manage')->group(function () {
+                Route::get('{visit}/letter', 'editLetter')->name('letter.edit');
+                Route::put('{visit}/letter', 'updateLetter')->name('letter.update');
+                Route::post('{visit}/signed-letter', 'uploadSignedLetter')->name('signed-letter.store');
+                Route::post('{visit}/photos', 'storePhoto')->name('photos.store');
+                Route::delete('{visit}/photos/{photo}', 'destroyPhoto')->name('photos.destroy');
+                Route::patch('{visit}/vehicles', 'updateAllVehicles')->name('vehicles.bulk');
+                Route::patch('{visit}/vehicles/{visitVehicle}', 'updateVehicle')->name('vehicles.update');
+                Route::post('{visit}/complete', 'complete')->name('complete');
+            });
+        });
     });
 
     // ---------------------------------------------------------
     // MASTER DATA
     // ---------------------------------------------------------
     Route::prefix('master')->name('master.')->group(function () {
-        Route::resource('branches', Master\BranchController::class);
-        Route::resource('counters', Master\CounterController::class);
-        Route::resource('companies', \App\Http\Controllers\Master\CompanyController::class);
-        Route::resource('vehicle-types', \App\Http\Controllers\Master\VehicleTypeController::class);
-        Route::resource('tariffs', \App\Http\Controllers\Master\TariffController::class);
-        Route::resource('vehicles', \App\Http\Controllers\Master\VehicleController::class);
-        
+        // Data master: hak akses mengikuti permission <modul>.view/create/edit/delete
+        $masters = [
+            'branches' => Master\BranchController::class,
+            'companies' => Master\CompanyController::class,
+            'vehicle-types' => Master\VehicleTypeController::class,
+            'tariffs' => Master\TariffController::class,
+            'vehicles' => Master\VehicleController::class,
+        ];
+        foreach ($masters as $module => $controller) {
+            Route::resource($module, $controller)->only(['index', 'store', 'update', 'destroy'])
+                ->middlewareFor('index', "can:{$module}.view")
+                ->middlewareFor('store', "can:{$module}.create")
+                ->middlewareFor('update', "can:{$module}.edit")
+                ->middlewareFor('destroy', "can:{$module}.delete");
+        }
+
         // Documents Upload
-        Route::get('documents/{document}/download', [\App\Http\Controllers\Master\DocumentUploadController::class, 'download'])->name('documents.download');
-        Route::post('documents/{document}/execute', [\App\Http\Controllers\Master\DocumentUploadController::class, 'execute'])->name('documents.execute');
-        Route::resource('documents', \App\Http\Controllers\Master\DocumentUploadController::class)->only(['index', 'store', 'show', 'destroy']);
+        Route::controller(Master\DocumentUploadController::class)->prefix('documents')->name('documents.')->group(function () {
+            Route::get('{document}/download', 'download')->middleware('can:documents.view')->name('download');
+            Route::get('{document}/progress', 'progress')->middleware('can:documents.view')->name('progress');
+            Route::post('{document}/execute', 'execute')->middleware('can:imports.execute')->name('execute');
+            // Menghapus seluruh data operasional: hanya Super Admin
+            Route::post('reset', 'reset')->middleware('can:data.reset')->name('reset');
+        });
+        Route::resource('documents', Master\DocumentUploadController::class)->only(['index', 'store', 'show', 'destroy'])
+            ->middlewareFor(['index', 'show'], 'can:documents.view')
+            ->middlewareFor('store', 'can:documents.upload')
+            ->middlewareFor('destroy', 'can:documents.delete');
     });
 
     // ---------------------------------------------------------
@@ -118,8 +173,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // SETTINGS / ADMIN
     // ---------------------------------------------------------
     Route::prefix('setting')->name('setting.')->group(function () {
-        Route::resource('users', Setting\UserController::class);
-        Route::resource('roles', Setting\RoleController::class);
+        Route::patch('users/{user}/activate', [Setting\UserController::class, 'activate'])
+            ->middleware('can:users.edit')->name('users.activate');
+        Route::resource('users', Setting\UserController::class)->only(['index', 'store', 'update', 'destroy'])
+            ->middlewareFor('index', 'can:users.view')
+            ->middlewareFor('store', 'can:users.create')
+            ->middlewareFor('update', 'can:users.edit')
+            ->middlewareFor('destroy', 'can:users.delete');
+        Route::resource('roles', Setting\RoleController::class)->only(['index', 'update'])
+            ->middlewareFor('index', 'can:roles.view')
+            ->middlewareFor('update', 'can:roles.edit');
         // Route::get('general', [Setting\SettingController::class, 'index'])->name('general.index');
         // Route::put('general', [Setting\SettingController::class, 'update'])->name('general.update');
     });
