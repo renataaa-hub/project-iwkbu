@@ -38,7 +38,7 @@
         <div class="small-box bg-white">
             <div class="inner">
                 <h3>Rp {{ number_format($totalBilledAllTime, 0, ',', '.') }}</h3>
-                <p>Total Tagihan (All Time)</p>
+                <p>Preferensi Pembayaran IWKBU</p>
             </div>
             <div class="icon">
                 <i class="fas fa-file-invoice-dollar"></i>
@@ -63,6 +63,84 @@
         </div>
     </div>
 </div>
+
+{{-- ===== Analisis Tunggakan ===== --}}
+<div class="d-flex justify-content-between align-items-end flex-wrap mb-2" style="gap: 8px;">
+    <div>
+        <h5 class="fw-bold mb-0">Analisis Tunggakan IWKBU</h5>
+        <small class="text-muted">
+            Dihitung dari akhir masa berlaku tiap kendaraan × tarif per bulan, per {{ now()->locale('id')->translatedFormat('d F Y') }}.
+            Klik cabang atau perusahaan untuk melihat penyebabnya.
+        </small>
+    </div>
+    <div class="fs-sm">
+        <span class="badge bg-warning text-dark">{{ $insight['pipeline']['ongoing'] }} On Going</span>
+        <span class="badge bg-success">{{ $insight['pipeline']['completed'] }} Kunjungan selesai</span>
+    </div>
+</div>
+
+@include('dashboard.partials.kpis', ['overview' => $insight['overview']])
+
+<div class="row">
+    <div class="col-lg-7 mb-3">
+        <div class="card h-100 mb-0">
+            <div class="card-header">Top 10 Cabang dengan Tunggakan Terbesar</div>
+            <div class="card-body">
+                <div id="chart-branches" style="height: 340px;"></div>
+                <small class="text-muted"><i class="fas fa-hand-pointer me-1"></i> Klik batang untuk melihat perusahaan penyebabnya.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-3">
+        <div class="card h-100 mb-0">
+            <div class="card-header">Peringkat Cabang</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th class="ps-3">Cabang</th><th class="text-end">Tunggakan</th><th class="text-end pe-3">Menunggak</th></tr>
+                        </thead>
+                        <tbody>
+                            @forelse($insight['branches'] as $branch)
+                                <tr>
+                                    <td class="ps-3">
+                                        @if($branch->branch_id)
+                                            <a href="{{ route('dashboard.branch', $branch->branch_id) }}" class="fw-semibold">{{ $branch->name }}</a>
+                                        @else
+                                            {{ $branch->name }}
+                                        @endif
+                                        <div class="text-muted fs-xs">{{ $branch->companies }} perusahaan · rata-rata {{ $branch->avg_months }} bln</div>
+                                    </td>
+                                    <td class="text-end text-danger fw-semibold text-nowrap">Rp {{ number_format($branch->amount, 0, ',', '.') }}</td>
+                                    <td class="text-end pe-3 text-nowrap">{{ $branch->overdue_pct }}%<div class="text-muted fs-xs">{{ number_format($branch->overdue, 0, ',', '.') }} kend.</div></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" class="text-center text-muted py-3">Tidak ada tunggakan.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Top 10 Perusahaan Penyumbang Tunggakan</div>
+    <div class="card-body p-0 p-md-2">
+        @include('dashboard.partials.companies', ['companies' => $insight['companies']])
+    </div>
+</div>
+
+@include('dashboard.partials.breakdown', [
+    'key' => 'all',
+    'aging' => $insight['aging'],
+    'statuses' => $insight['statuses'],
+    'types' => $insight['types'],
+    'remarks' => $insight['remarks'],
+])
+
+<h5 class="fw-bold mt-2 mb-2">Tagihan &amp; Pembayaran</h5>
 
 <div class="card mb-4 shadow-sm border-0">
     <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
@@ -90,21 +168,21 @@
 
         <div class="row mt-3">
             <div class="col-lg-4 col-md-6 mb-3">
-                <div class="p-3 bg-light rounded" style="border-left: 4px solid #63b3ed;">
+                <div class="p-3 bg-light rounded" style="border-left: 4px solid #0067b1;">
                     <p class="text-muted mb-1 small fw-bold text-uppercase">Total Biaya Tagihan</p>
                     <h4 class="mb-0 fw-bold">Rp {{ number_format($filteredTotalBilled, 0, ',', '.') }}</h4>
                     <small class="text-secondary">(Total Lunas & Belum Lunas)</small>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 mb-3">
-                <div class="p-3 bg-light rounded" style="border-left: 4px solid #48bb78;">
+                <div class="p-3 bg-light rounded" style="border-left: 4px solid #1d7a46;">
                     <p class="text-muted mb-1 small fw-bold text-uppercase">Biaya Sudah Dibayarkan</p>
                     <h4 class="mb-0 fw-bold text-success">Rp {{ number_format($filteredTotalPaid, 0, ',', '.') }}</h4>
                     <small class="text-success fw-bold">{{ $filteredPaidPercentage }}% <span class="text-secondary fw-normal">dari total</span></small>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 mb-3">
-                <div class="p-3 bg-light rounded" style="border-left: 4px solid #f56565;">
+                <div class="p-3 bg-light rounded" style="border-left: 4px solid #b42318;">
                     <p class="text-muted mb-1 small fw-bold text-uppercase">Biaya Belum Dibayarkan</p>
                     <h4 class="mb-0 fw-bold text-danger">Rp {{ number_format($filteredTotalOutstanding, 0, ',', '.') }}</h4>
                     <small class="text-danger fw-bold">{{ $filteredOutstandingPercentage }}% <span class="text-secondary fw-normal">dari total</span></small>
@@ -195,26 +273,46 @@
             name: 'Terbayar',
             data: @json($trendTerbayar)
         }],
-        chart: { type: 'area', height: 300, toolbar: { show: false }, fontFamily: 'Inter' },
-        colors: ['#e53e3e', '#38a169'],
+        chart: { type: 'area', height: 300, toolbar: { show: false }, fontFamily: 'Chivo' },
+        colors: ['#b42318', '#1d7a46'],
         fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.2, opacityTo: 0.05, stops: [0, 100] } },
         stroke: { curve: 'smooth', width: 2 },
         xaxis: { categories: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'] },
         yaxis: { labels: { formatter: function(val) { return formatRupiah(val); } } },
         tooltip: { y: { formatter: function(val) { return formatRupiah(val); } } },
         legend: { position: 'top' },
-        grid: { borderColor: '#e2e8f0', strokeDashArray: 3 }
+        grid: { borderColor: 'rgba(20,35,58,.10)', strokeDashArray: 3 }
     };
     new ApexCharts(document.querySelector("#chart-trend"), trendOptions).render();
 
     var outstandingOptions = {
         series: @json($topOutstandingSeries),
-        chart: { type: 'donut', height: 200, fontFamily: 'Inter' },
+        chart: { type: 'donut', height: 200, fontFamily: 'Chivo' },
         labels: @json($topOutstandingLabels),
-        colors: ['#e53e3e', '#dd6b20', '#d69e2e', '#319795', '#3182ce'],
+        colors: ['#b42318', '#d9622b', '#e0a43a', '#2f8f83', '#0067b1'],
         legend: { show: false },
         plotOptions: { pie: { donut: { size: '70%', labels: { show: true, total: { show: true, label: 'Total', formatter: function() { return 'Rp 0'; } } } } } }
     };
     new ApexCharts(document.querySelector("#chart-outstanding"), outstandingOptions).render();
+
+    // Top 10 cabang: klik batang untuk drill-down ke perusahaan penyebabnya
+    var branchUrls = @json($insight['branches']->map(fn ($b) => $b->branch_id ? route('dashboard.branch', $b->branch_id) : null));
+    new ApexCharts(document.querySelector('#chart-branches'), {
+        series: [{ name: 'Estimasi tunggakan', data: @json($insight['branches']->pluck('amount')) }],
+        chart: {
+            type: 'bar', height: 340, toolbar: { show: false }, fontFamily: 'Chivo',
+            events: { dataPointSelection: function (e, ctx, opts) { var url = branchUrls[opts.dataPointIndex]; if (url) window.location.href = url; } },
+        },
+        plotOptions: { bar: { horizontal: true, borderRadius: 3, barHeight: '65%' } },
+        colors: ['#b42318'],
+        xaxis: { categories: @json($insight['branches']->pluck('name')), labels: { formatter: formatRupiahShort } },
+        dataLabels: { enabled: true, formatter: formatRupiahShort, style: { fontSize: '11px' } },
+        tooltip: { y: { formatter: function (val, opts) {
+            var b = @json($insight['branches']->map(fn ($b) => ['overdue' => $b->overdue, 'pct' => $b->overdue_pct, 'companies' => $b->companies]))[opts.dataPointIndex];
+            return formatRupiah(val) + ' · ' + b.overdue.toLocaleString('id-ID') + ' kendaraan (' + b.pct + '%) · ' + b.companies + ' perusahaan';
+        } } },
+        grid: { borderColor: 'rgba(20,35,58,.10)', strokeDashArray: 3 },
+        states: { hover: { filter: { type: 'darken', value: 0.85 } } },
+    }).render();
 </script>
 @endpush
