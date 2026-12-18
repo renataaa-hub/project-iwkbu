@@ -22,6 +22,11 @@ class User extends Authenticatable
 {
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
+    // Sama dengan default kolom di database, agar user baru di memori tidak dianggap nonaktif
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $fillable = [
         'branch_id',
         'name',
