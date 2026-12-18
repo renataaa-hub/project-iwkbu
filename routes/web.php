@@ -28,10 +28,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// Root redirect ke dashboard jika sudah login, ke login jika belum
+// Root: tamu melihat landing page publik, pengguna yang sudah login langsung ke dashboard
 Route::get('/', function () {
-    return redirect()->route('dashboard');
-});
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : view('landing');
+})->name('home');
 
 // =========================================================
 // AUTHENTICATED ROUTES
