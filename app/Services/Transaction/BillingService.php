@@ -15,13 +15,16 @@ class BillingService
         protected BillingRepositoryInterface $billingRepository
     ) {}
 
+    // Menu Tagihan hanya punya satu daftar, Belum Lunas: tagihan yang dibayar sebagian ikut di dalamnya
+    public const LIST_STATUSES = [BillingStatus::UNPAID->value];
+
     public function getDatatableData()
     {
         $query = $this->billingRepository->getDatatableQuery();
         
-        if (request()->has('status') && request('status') != '') {
-            $query->where('billings.status', request('status'));
-        }
+        // Daftar Belum Lunas: belum dibayar maupun dibayar sebagian; yang sudah dicetak pindah ke On Going / Data Selesai
+        $query->whereIn('billings.status', [BillingStatus::UNPAID->value, BillingStatus::PARTIAL->value])
+            ->whereDoesntHave('collectionVisit');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -35,12 +38,19 @@ class BillingService
                 return $billing->formatted_outstanding;
             })
             ->editColumn('status', function (Billing $billing) {
-                return match($billing->status) {
-                    BillingStatus::UNPAID => '<span class="badge bg-danger">Belum Dibayar</span>',
-                    BillingStatus::PARTIAL => '<span class="badge bg-warning">Bayar Sebagian</span>',
+                $badge = match($billing->status) {
+                    BillingStatus::UNPAID => '<span class="badge bg-danger">Belum Bayar</span>',
+                    // dibayar sebagian tetap dianggap belum bayar di daftar; sisa tagihan terlihat di kolom Sisa
+                    BillingStatus::PARTIAL => '<span class="badge bg-danger">Belum Bayar</span>',
                     BillingStatus::PAID => '<span class="badge bg-success">Lunas</span>',
                     BillingStatus::CANCELLED => '<span class="badge bg-secondary">Dibatalkan</span>',
                 };
+
+                if ($visit = $billing->collectionVisit) {
+                    $badge .= ' <span class="badge bg-' . $visit->status->badge() . '">Kunjungan: ' . $visit->status->label() . '</span>';
+                }
+
+                return $badge;
             })
             ->addColumn('action', function (Billing $billing) {
                 return view('transaction.billings._action', compact('billing'))->render();
@@ -125,6 +135,9 @@ class BillingService
             
             if ($billing->status === BillingStatus::PAID) {
                 throw new \Exception("Tagihan yang sudah lunas tidak dapat dibatalkan.");
+            }
+            if ($billing->collectionVisit()->exists()) {
+                throw new \Exception("Tagihan yang sudah dicetak dan masuk proses kunjungan penagihan tidak dapat dibatalkan.");
             }
             if ($billing->paid_amount > 0) {
                 throw new \Exception("Tagihan yang memiliki riwayat pembayaran tidak dapat dibatalkan. Silakan refund pembayaran terlebih dahulu.");

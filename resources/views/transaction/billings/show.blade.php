@@ -35,36 +35,45 @@
 @endpush
 
 @section('content')
+@php
+    $isOpen = in_array($billing->status, [\App\Enums\BillingStatus::UNPAID, \App\Enums\BillingStatus::PARTIAL], true);
+    $visit = $billing->collectionVisit;
+    $movesToOngoing = !$visit && $isOpen && auth()->user()->can('visits.manage');
+    // Cetak & edit surat tagihan hanya untuk yang menerbitkan tagihan; finance cukup melihat dan memverifikasi pembayaran
+    $canIssue = auth()->user()->can('invoices.generate');
+@endphp
 <div class="row">
     <div class="col-12">
-        <div class="mb-3 d-flex justify-content-between align-items-center no-print">
+        <div class="mb-3 d-flex flex-wrap justify-content-between align-items-start gap-2 no-print">
             <a href="{{ route('transaction.billings.index') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left me-1"></i> Kembali
             </a>
-            <div>
-                <button type="button" class="btn btn-warning me-2" id="editModeBtn">
+            <div class="d-flex flex-wrap gap-2 billing-actions">
+                @if($canIssue)
+                <button type="button" class="btn btn-warning" id="editModeBtn">
                     <i class="fas fa-edit me-1"></i> Mode Edit (Word)
                 </button>
-                <button onclick="window.print()" class="btn btn-primary me-2">
+                @endif
+                @if($visit && $canIssue && (auth()->user()->can($visit->isOngoing() ? 'visits.view' : 'visits.completed')))
+                    <a href="{{ route('transaction.visits.show', $visit) }}" class="btn btn-outline-{{ $visit->status->badge() }}">
+                        <i class="fas fa-route me-1"></i> Kunjungan: {{ $visit->status->label() }}
+                    </a>
+                @endif
+                @if($canIssue)
+                <button type="button" id="printBtn" class="btn btn-primary">
                     <i class="fas fa-print me-1"></i> Cetak Tagihan
                 </button>
-                @can('payments.create')
-                    @if($billing->status->value === 'unpaid' || $billing->status->value === 'partial')
-                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
-                        <i class="fas fa-money-bill-wave me-1"></i> Bayar Tagihan
-                    </button>
-                    @endif
-                @endcan
+                @endif
             </div>
         </div>
 
         <x-card id="printArea">
             <!-- Kop Surat -->
             <div class="row mb-4 align-items-center" style="border-bottom: 3px solid #000; padding-bottom: 15px;">
-                <div class="col-2 text-center">
-                    <img src="{{ asset('images/logo-jr.png') }}" alt="Logo Jasa Raharja" style="max-height: 90px; width: auto;">
+                <div class="col-3 col-md-2 text-center">
+                    <img src="{{ asset('images/logo-jr.png') }}" alt="Logo Jasa Raharja" class="img-fluid" style="max-height: 90px; width: auto;">
                 </div>
-                <div class="col-8 text-center">
+                <div class="col-9 col-md-8 text-center">
                     <h4 class="fw-bold mb-1" style="color: #1e3a5f;">PT JASA RAHARJA</h4>
                     <h6 class="fw-bold mb-1">KANTOR WILAYAH JAWA TIMUR</h6>
                     <p class="mb-0 text-muted" style="font-size: 0.85rem;">
@@ -72,7 +81,7 @@
                         Telp: (031) 5674063 | Email: jatim@jasaraharja.co.id
                     </p>
                 </div>
-                <div class="col-2"></div>
+                <div class="d-none d-md-block col-md-2"></div>
             </div>
 
             <!-- Judul Surat -->
@@ -103,15 +112,21 @@
 
             <!-- Tabel Kendaraan -->
             <div class="row">
-                <div class="col-12">
+                <div class="col-12 table-responsive">
                     <table class="table table-bordered table-striped">
-                        <thead class="table-light">
+                            @php
+                                $hasArrears = $billing->items->max(function($item) {
+                                    return $item->vehicle->arrears_months ?? 0;
+                                }) > 1;
+                            @endphp
                             <tr>
                                 <th class="text-center" style="width: 5%">No</th>
                                 <th>No. Polisi</th>
                                 <th>Jenis Kendaraan</th>
                                 <th>Tarif / Bln</th>
+                                @if($hasArrears)
                                 <th class="text-center">Bln Nunggak</th>
+                                @endif
                                 <th class="text-end" style="width: 20%">Total (Rp)</th>
                             </tr>
                         </thead>
@@ -122,22 +137,24 @@
                                 <td>{{ $item->plate_number }}</td>
                                 <td>{{ $item->vehicle->vehicleType->name ?? '-' }}<br><small class="text-muted">{{ $item->route }}</small></td>
                                 <td>Rp {{ number_format($item->vehicle->tariff->amount ?? 0, 0, ',', '.') }}</td>
+                                @if($hasArrears)
                                 <td class="text-center">{{ $item->vehicle->arrears_months > 0 ? $item->vehicle->arrears_months : 1 }} Bulan</td>
+                                @endif
                                 <td class="text-end">{{ $item->formatted_amount }}</td>
                             </tr>
                             @endforeach
                         </tbody>
                         <tfoot>
                             <tr>
-                                <th colspan="4" class="text-end text-uppercase">Total Tagihan</th>
+                                <th colspan="{{ $hasArrears ? 4 : 3 }}" class="text-end text-uppercase">Total Tagihan</th>
                                 <th class="text-end fs-5">{{ $billing->formatted_total }}</th>
                             </tr>
                             <tr>
-                                <th colspan="4" class="text-end text-uppercase">Sudah Dibayar</th>
+                                <th colspan="{{ $hasArrears ? 4 : 3 }}" class="text-end text-uppercase">Sudah Dibayar</th>
                                 <th class="text-end text-success fs-5">Rp {{ number_format($billing->paid_amount, 0, ',', '.') }}</th>
                             </tr>
                             <tr>
-                                <th colspan="4" class="text-end text-uppercase">Sisa Tagihan</th>
+                                <th colspan="{{ $hasArrears ? 4 : 3 }}" class="text-end text-uppercase">Sisa Tagihan</th>
                                 <th class="text-end text-danger fs-5">{{ $billing->formatted_outstanding }}</th>
                             </tr>
                         </tfoot>
@@ -159,11 +176,11 @@
                 <div class="col-12 text-justify mb-4">
                     <p>
                         Status Tagihan Saat Ini: 
-                        @if($billing->status->value === 'paid')
+                        @if($billing->status === \App\Enums\BillingStatus::PAID)
                             <strong class="text-success">LUNAS</strong>
-                        @elseif($billing->status->value === 'partial')
+                        @elseif($billing->status === \App\Enums\BillingStatus::PARTIAL)
                             <strong class="text-warning">BAYAR SEBAGIAN</strong>
-                        @elseif($billing->status->value === 'cancelled')
+                        @elseif($billing->status === \App\Enums\BillingStatus::CANCELLED)
                             <strong class="text-danger">DIBATALKAN</strong>
                         @else
                             <strong class="text-danger">BELUM DIBAYAR</strong>
@@ -203,11 +220,11 @@
                     <tbody>
                         @foreach($billing->payments as $payment)
                         <tr>
-                            <td>{{ $payment->payment_number }}</td>
+                            <td><a href="{{ route('transaction.payments.show', $payment) }}">{{ $payment->payment_number }}</a></td>
                             <td>{{ $payment->payment_date->format('d/m/Y') }}</td>
-                            <td>{{ $payment->payment_method }}</td>
+                            <td>{{ $payment->payment_method->label() }}</td>
                             <td class="text-end">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
-                            <td>{{ $payment->status->value }}</td>
+                            <td><span class="badge bg-{{ $payment->status->badge() }}">{{ $payment->status->label() }}</span></td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -218,89 +235,36 @@
     </div>
 </div>
 
-{{-- Payment Modal --}}
-@can('payments.create')
-@if($billing->status->value === 'unpaid' || $billing->status->value === 'partial')
-<x-modal id="paymentModal" title="Bayar Tagihan IWKBU">
-    <form action="{{ route('transaction.payments.store') }}" method="POST" enctype="multipart/form-data" id="paymentForm">
-        @csrf
-        <input type="hidden" name="billing_id" value="{{ $billing->id }}">
-        
-        <div class="mb-3">
-            <label class="form-label">Sisa Tagihan</label>
-            <input type="text" class="form-control" value="{{ $billing->formatted_outstanding }}" readonly disabled>
-            <small class="text-muted d-block mt-1">Anda dapat membayar lunas atau sebagian dari nominal sisa tagihan.</small>
-        </div>
-
-        <div class="mb-3">
-            <label for="amount" class="form-label">Nominal Pembayaran (Rp) <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="amount" name="amount" value="{{ old('amount', (int)$billing->outstanding_amount) }}" required>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="payment_date" class="form-label">Tanggal Bayar <span class="text-danger">*</span></label>
-                <input type="date" class="form-control" id="payment_date" name="payment_date" value="{{ old('payment_date', date('Y-m-d')) }}" required max="{{ date('Y-m-d') }}">
-            </div>
-            <div class="col-md-6 mb-3">
-                <label for="payment_method" class="form-label">Metode Pembayaran <span class="text-danger">*</span></label>
-                <select class="form-select" id="payment_method" name="payment_method" required>
-                    <option value="cash" {{ old('payment_method') == 'cash' ? 'selected' : '' }}>Tunai / Cash</option>
-                    <option value="transfer" {{ old('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
-                    <option value="edc" {{ old('payment_method') == 'edc' ? 'selected' : '' }}>EDC</option>
-                    <option value="other" {{ old('payment_method') == 'other' ? 'selected' : '' }}>Lainnya</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Opsi Transfer (ditampilkan via JS jika metode transfer) -->
-        <div id="transferDetails" class="d-none border p-3 mb-3 bg-light rounded">
-            <h6 class="fw-bold mb-3">Detail Transfer (Opsional)</h6>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label for="bank_name" class="form-label">Nama Bank Asal</label>
-                    <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ old('bank_name') }}" placeholder="Contoh: BCA">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="account_number" class="form-label">Nomor Rekening</label>
-                    <input type="text" class="form-control" id="account_number" name="account_number" value="{{ old('account_number') }}">
-                </div>
-                <div class="col-md-12 mb-3">
-                    <label for="account_name" class="form-label">Nama Pemilik Rekening</label>
-                    <input type="text" class="form-control" id="account_name" name="account_name" value="{{ old('account_name') }}">
-                </div>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label for="reference_number" class="form-label">No. Referensi / Bukti (Opsional)</label>
-            <input type="text" class="form-control" id="reference_number" name="reference_number" value="{{ old('reference_number') }}">
-        </div>
-
-        <div class="mb-3">
-            <label for="proof_file" class="form-label">Upload Bukti Bayar (Opsional)</label>
-            <input type="file" class="form-control" id="proof_file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf">
-            <small class="text-muted d-block mt-1">Format: JPG/PNG/PDF. Max 5MB.</small>
-        </div>
-
-        <div class="mb-3">
-            <label for="notes" class="form-label">Catatan Tambahan (Opsional)</label>
-            <textarea class="form-control" id="notes" name="notes" rows="2">{{ old('notes') }}</textarea>
-        </div>
-
-        <x-slot name="footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-success">Proses Pembayaran</button>
-        </x-slot>
-    </form>
-</x-modal>
-@endif
-@endcan
 
 
 @push('scripts')
 <script>
     $(document).ready(function() {
+        $('#printBtn').on('click', function () {
+            @if($movesToOngoing)
+            Swal.fire({
+                title: 'Cetak tagihan?',
+                html: 'Setelah dicetak, tagihan <strong>{{ e($billing->company?->name) }}</strong> dipindahkan ke tab <strong>On Going</strong> untuk ditindaklanjuti petugas (SPK, kunjungan, dan foto).',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#2b6cb0',
+                cancelButtonColor: '#718096',
+                confirmButtonText: 'Ya, Cetak',
+                cancelButtonText: 'Batal',
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('{{ route('transaction.billings.print', $billing) }}').done(function (res) {
+                    window.addEventListener('afterprint', function () { window.location.href = res.redirect; }, { once: true });
+                    window.print();
+                }).fail(function (xhr) {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Tagihan gagal dipindahkan ke On Going.', 'error');
+                });
+            });
+            @else
+            window.print();
+            @endif
+        });
+
         $('#editModeBtn').on('click', function() {
             let printArea = document.getElementById('printArea');
             let $btn = $(this);
@@ -321,43 +285,6 @@
             }
         });
 
-        // Format Rupiah function
-        function formatRupiah(angka, prefix) {
-            var number_string = angka.replace(/[^,\d]/g, '').toString(),
-            split   		= number_string.split(','),
-            sisa     		= split[0].length % 3,
-            rupiah     		= split[0].substr(0, sisa),
-            ribuan     		= split[0].substr(sisa).match(/\d{3}/gi);
-            if(ribuan){
-                separator = sisa ? '.' : '';
-                rupiah += separator + ribuan.join('.');
-            }
-            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
-            return prefix == undefined ? rupiah : (rupiah ? 'Rp ' + rupiah : '');
-        }
-
-        // Apply format on load
-        let amtInput = $('#amount');
-        if(amtInput.val()) {
-            amtInput.val(formatRupiah(amtInput.val()));
-        }
-
-        // Apply format on keyup
-        $('#amount').on('keyup', function() {
-            this.value = formatRupiah(this.value);
-        });
-
-        // Toggle transfer details
-        function toggleTransferDetails() {
-            if ($('#payment_method').val() === 'transfer') {
-                $('#transferDetails').removeClass('d-none');
-            } else {
-                $('#transferDetails').addClass('d-none');
-            }
-        }
-
-        $('#payment_method').on('change', toggleTransferDetails);
-        toggleTransferDetails(); // run on load
     });
 </script>
 @endpush

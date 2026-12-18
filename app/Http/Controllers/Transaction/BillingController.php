@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Enums\BillingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transaction\StoreBillingRequest;
 use App\Models\Billing;
@@ -22,7 +23,16 @@ class BillingController extends Controller
             return $this->billingService->getDatatableData();
         }
 
-        return view('transaction.billings.index');
+        // Tidak ada lagi daftar "Semua Tagihan": arahkan ke Belum Lunas
+        if (!in_array($request->query('status'), BillingService::LIST_STATUSES, true)) {
+            $request->session()->reflash();
+
+            return redirect()->route('transaction.billings.index', ['status' => BillingStatus::UNPAID->value]);
+        }
+
+        return view('transaction.billings.index', [
+            'statusLabel' => 'Belum Lunas',
+        ]);
     }
 
     public function create()
@@ -44,7 +54,7 @@ class BillingController extends Controller
 
     public function show(Billing $billing)
     {
-        $billing->load(['company', 'items.vehicle.vehicleType', 'generatedBy', 'payments']);
+        $billing->load(['company', 'items.vehicle.vehicleType', 'generatedBy', 'payments', 'collectionVisit']);
         return view('transaction.billings.show', compact('billing'));
     }
 

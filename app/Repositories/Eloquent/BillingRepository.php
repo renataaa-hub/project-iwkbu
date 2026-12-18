@@ -16,9 +16,9 @@ class BillingRepository extends BaseRepository implements BillingRepositoryInter
     public function getDatatableQuery(): Builder
     {
         return $this->model->newQuery()
-            ->with(['company:id,name', 'generatedBy:id,name'])
-            ->withCount('items')
-            ->select('billings.*');
+            ->with(['company:id,name', 'generatedBy:id,name', 'collectionVisit:id,billing_id,status'])
+            ->select('billings.*')
+            ->withCount('items');
     }
 
     public function generateBillingNumber(int $year, int $month): string

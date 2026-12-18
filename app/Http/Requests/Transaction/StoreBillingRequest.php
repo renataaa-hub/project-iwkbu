@@ -8,7 +8,7 @@ class StoreBillingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('billings.create');
+        return $this->user()->can('billings.generate');
     }
 
     public function rules(): array

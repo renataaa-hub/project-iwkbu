@@ -8,6 +8,7 @@ use App\Models\Vehicle;
 use App\Models\Billing;
 use App\Models\BillingItem;
 use App\Enums\BillingStatus;
+use App\Enums\CollectionVisitStatus;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -25,14 +26,33 @@ class MigrateBillingsCommand extends Command
 
         DB::beginTransaction();
         try {
-            // Delete all existing billings to prevent duplicates during testing
-            BillingItem::query()->forceDelete();
-            Billing::query()->forceDelete();
+            // Hapus tagihan hasil migrasi sebelumnya, kecuali yang sudah ditindaklanjuti:
+            // sudah dicetak (punya kunjungan On Going / Selesai) atau sudah ada pembayaran.
+            $protected = Billing::withTrashed()
+                ->where(fn ($q) => $q->whereHas('collectionVisit')->orWhereHas('payments'))
+                ->get(['id', 'company_id', 'billing_number']);
+
+            $removable = Billing::withTrashed()->whereNotIn('id', $protected->pluck('id'))->pluck('id');
+            BillingItem::withTrashed()->whereIn('billing_id', $removable)->forceDelete();
+            Billing::withTrashed()->whereIn('id', $removable)->forceDelete();
+
+            $protectedNumbers = $protected->pluck('billing_number')->flip();
+
+            // Perusahaan yang tagihannya sedang On Going tidak dibuatkan tagihan baru
+            // agar tidak muncul lagi di daftar Belum Lunas.
+            $ongoingCompanyIds = Billing::whereHas('collectionVisit', fn ($q) => $q->where('status', CollectionVisitStatus::ONGOING))
+                ->pluck('company_id')
+                ->flip();
 
             $bar = $this->output->createProgressBar($companies->count());
             $bar->start();
 
             foreach ($companies as $company) {
+                if ($ongoingCompanyIds->has($company->id)) {
+                    $bar->advance();
+                    continue;
+                }
+
                 // Group by "YEAR-MONTH"
                 $invoices = [];
 
@@ -93,6 +113,9 @@ class MigrateBillingsCommand extends Command
                 foreach ($invoices as $key => $invoiceData) {
                     if ($invoiceData['total_amount'] <= 0) continue;
 
+                    $billingNumber = 'INV-' . $invoiceData['year'] . sprintf('%02d', $invoiceData['month']) . '-' . str_pad($company->id, 4, '0', STR_PAD_LEFT);
+                    if ($protectedNumbers->has($billingNumber)) continue;
+
                     $statusEnum = BillingStatus::PARTIAL->value;
                     if ($invoiceData['unpaid_amount'] == 0) {
                         $statusEnum = BillingStatus::PAID->value;
@@ -102,9 +125,7 @@ class MigrateBillingsCommand extends Command
 
                     $billing = Billing::create([
                         'company_id' => $company->id,
-                        'billing_number' => 'INV-' . $invoiceData['year'] . sprintf('%02d', $invoiceData['month']) . '-' . str_pad($company->id, 4, '0', STR_PAD_LEFT),
-                        'billing_year' => $invoiceData['year'],
-                        'billing_month' => $invoiceData['month'],
+                        'billing_number' => $billingNumber,
                         'total_amount' => $invoiceData['total_amount'],
                         'paid_amount' => $invoiceData['paid_amount'],
                         'outstanding_amount' => $invoiceData['unpaid_amount'],

@@ -6,7 +6,7 @@
     @endcan
 
     @can('billings.delete')
-        @if($billing->status->value !== 'paid' && $billing->status->value !== 'cancelled' && $billing->paid_amount == 0)
+        @if(!in_array($billing->status, [\App\Enums\BillingStatus::PAID, \App\Enums\BillingStatus::CANCELLED], true) && $billing->paid_amount == 0 && !$billing->collectionVisit)
         <form action="{{ route('transaction.billings.destroy', $billing->id) }}" method="POST" id="form-delete-{{ $billing->id }}" class="d-inline">
             @csrf
             @method('DELETE')
