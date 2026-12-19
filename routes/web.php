@@ -93,6 +93,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('{visit}/complete', 'complete')->name('complete');
             });
         });
+
+        // Rekap Pembayaran (drill-down manual)
+        Route::prefix('rekap-pembayaran')->name('rekap-pembayaran.')->controller(Transaction\RekapPembayaranController::class)->group(function () {
+            Route::middleware('can:rekap-pembayaran.view')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/companies/{company}/vehicle-types', 'vehicles')->name('vehicles');
+                Route::get('/companies/{company}/vehicle-types/{vehicleType}/vehicles', 'vehicleList')->name('vehicle-list');
+                Route::get('/history/{vehicle}', 'history')->name('history');
+            });
+            Route::post('/store', 'store')->middleware('can:rekap-pembayaran.create')->name('store');
+        });
     });
 
     // ---------------------------------------------------------

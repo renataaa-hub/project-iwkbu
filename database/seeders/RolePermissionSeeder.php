@@ -122,6 +122,10 @@ class RolePermissionSeeder extends Seeder
             // Notifications
             'notifications.view',
             'notifications.manage',
+
+            // Rekap Pembayaran (manual)
+            'rekap-pembayaran.view',
+            'rekap-pembayaran.create',
         ];
 
         foreach ($permissions as $permission) {
@@ -172,6 +176,7 @@ class RolePermissionSeeder extends Seeder
             'imports.execute', 'imports.view',
             'audit-logs.view',
             'notifications.view', 'notifications.manage',
+            'rekap-pembayaran.view', 'rekap-pembayaran.create',
         ]);
 
         // Pimpinan — dashboard dan laporan eksekutif
@@ -201,6 +206,7 @@ class RolePermissionSeeder extends Seeder
             'invoices.view', 'invoices.download',
             'visits.completed',
             'payments.view', 'payments.verify',
+            'rekap-pembayaran.view',
             'dashboard.view',
             'reports.view', 'reports.export',
             'notifications.view',
@@ -215,6 +221,7 @@ class RolePermissionSeeder extends Seeder
             'invoices.view', 'invoices.generate', 'invoices.download',
             'visits.view', 'visits.manage', 'visits.completed',
             'payments.view', 'payments.create',
+            'rekap-pembayaran.view', 'rekap-pembayaran.create',
             'dashboard.view',
             'reports.view',
             'notifications.view',
