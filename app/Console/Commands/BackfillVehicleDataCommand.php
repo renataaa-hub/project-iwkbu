@@ -27,7 +27,7 @@ class BackfillVehicleDataCommand extends Command
                     if (!empty($row->nomor_polisi)) {
                         Vehicle::where('plate_number', $row->nomor_polisi)->update([
                             'arrears_months' => (int) $row->jmlh_bulan_menunggak,
-                            'payment_status' => $row->status_lunas_iwkbu,
+                            'payment_status' => Vehicle::resolvePaymentStatus($row->akhir_berlaku, $row->status_lunas_iwkbu),
                         ]);
                     }
                     $bar->advance();

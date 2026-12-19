@@ -10,12 +10,11 @@ use App\Models\BillingItem;
 use App\Enums\BillingStatus;
 use App\Enums\CollectionVisitStatus;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class MigrateBillingsCommand extends Command
 {
     protected $signature = 'migrate:billings';
-    protected $description = 'Migrate billings from vehicles based on LUNAS / BELUM LUNAS status';
+    protected $description = 'Buat ulang tagihan: satu tagihan per perusahaan berisi kendaraan yang belum lunas (akhir berlaku sudah lewat)';
 
     public function handle()
     {
@@ -27,9 +26,12 @@ class MigrateBillingsCommand extends Command
         DB::beginTransaction();
         try {
             // Hapus tagihan hasil migrasi sebelumnya, kecuali yang sudah ditindaklanjuti:
-            // sudah dicetak (punya kunjungan On Going / Selesai) atau sudah ada pembayaran.
+            // sudah dicetak (kunjungan On Going / Selesai, invoice) atau sudah ada pembayaran / rekap pembayaran.
             $protected = Billing::withTrashed()
-                ->where(fn ($q) => $q->whereHas('collectionVisit')->orWhereHas('payments'))
+                ->where(fn ($q) => $q->whereHas('collectionVisit')
+                    ->orWhereHas('payments')
+                    ->orWhereHas('invoice')
+                    ->orWhereIn('id', DB::table('vehicle_payments')->whereNotNull('billing_id')->select('billing_id')))
                 ->get(['id', 'company_id', 'billing_number']);
 
             $removable = Billing::withTrashed()->whereNotIn('id', $protected->pluck('id'))->pluck('id');
@@ -44,101 +46,76 @@ class MigrateBillingsCommand extends Command
                 ->pluck('company_id')
                 ->flip();
 
+            // Perusahaan yang masih punya tagihan aktif yang sudah ditindaklanjuti (ada pembayaran)
+            // juga dilewati, supaya tidak ada dua tagihan aktif untuk satu perusahaan.
+            $activeProtectedCompanyIds = Billing::whereIn('id', $protected->pluck('id'))
+                ->whereIn('status', [BillingStatus::UNPAID, BillingStatus::PARTIAL])
+                ->pluck('company_id')
+                ->flip();
+
             $bar = $this->output->createProgressBar($companies->count());
             $bar->start();
 
+            $created = 0;
+            $skippedProtected = 0;
+            $periodCode = now()->format('Ym');
+
             foreach ($companies as $company) {
-                if ($ongoingCompanyIds->has($company->id)) {
+                if ($ongoingCompanyIds->has($company->id) || $activeProtectedCompanyIds->has($company->id)) {
+                    $skippedProtected++;
                     $bar->advance();
                     continue;
                 }
 
-                // Group by "YEAR-MONTH"
-                $invoices = [];
+                // Hanya kendaraan aktif yang belum lunas (masa berlaku sudah lewat) yang ditagih.
+                // Kendaraan lunas tidak masuk tagihan sama sekali.
+                $items = [];
+                $total = 0;
 
                 foreach ($company->vehicles as $vehicle) {
-                    $tariffAmount = $vehicle->tariff ? $vehicle->tariff->amount : 0;
+                    if (!$vehicle->is_active || $vehicle->isPaidOff()) continue;
+
+                    $tariffAmount = $vehicle->tariff ? (float) $vehicle->tariff->amount : 0;
                     if ($tariffAmount <= 0) continue;
 
-                    // Use expiry_date to determine the month/year of the transaction.
-                    // Fallback to registration_date or current date if null.
-                    $dateToUse = $vehicle->expiry_date ?? $vehicle->registration_date ?? now();
-                    $year = (int) $dateToUse->format('Y');
-                    $month = (int) $dateToUse->format('m');
-                    $status = $vehicle->payment_status === 'LUNAS' ? 'PAID' : 'UNPAID';
+                    $months = $vehicle->arrears_months > 0 ? $vehicle->arrears_months : 1;
+                    $amount = $months * $tariffAmount;
+                    $total += $amount;
 
-                    $key = "{$year}-{$month}";
-
-                    if (!isset($invoices[$key])) {
-                        $invoices[$key] = [
-                            'year' => $year,
-                            'month' => $month,
-                            'paid_amount' => 0,
-                            'unpaid_amount' => 0,
-                            'total_amount' => 0,
-                            'items' => []
-                        ];
-                    }
-
-                    $amount = 0;
-                    if ($status === 'PAID') {
-                        // Assuming LUNAS means they paid for 1 period (the tariff amount)
-                        $amount = $tariffAmount;
-                        $invoices[$key]['paid_amount'] += $amount;
-                    } else {
-                        // UNPAID means they missed N months
-                        $months = $vehicle->arrears_months > 0 ? $vehicle->arrears_months : 1;
-                        $amount = $months * $tariffAmount;
-                        $invoices[$key]['unpaid_amount'] += $amount;
-                    }
-
-                    if ($amount > 0) {
-                        $invoices[$key]['total_amount'] += $amount;
-                        
-                        if (isset($invoices[$key]['items'][$vehicle->id])) {
-                            $invoices[$key]['items'][$vehicle->id]['tariff_amount'] += $amount;
-                        } else {
-                            $invoices[$key]['items'][$vehicle->id] = [
-                                'vehicle_id' => $vehicle->id,
-                                'plate_number' => $vehicle->plate_number,
-                                'route' => $vehicle->route,
-                                'tariff_amount' => $amount,
-                                'status' => 'active'
-                            ];
-                        }
-                    }
+                    $items[] = [
+                        'vehicle_id' => $vehicle->id,
+                        'plate_number' => $vehicle->plate_number,
+                        'route' => $vehicle->route,
+                        'tariff_amount' => $amount,
+                        'status' => 'active',
+                    ];
                 }
 
-                // Create Billings for this company
-                foreach ($invoices as $key => $invoiceData) {
-                    if ($invoiceData['total_amount'] <= 0) continue;
-
-                    $billingNumber = 'INV-' . $invoiceData['year'] . sprintf('%02d', $invoiceData['month']) . '-' . str_pad($company->id, 4, '0', STR_PAD_LEFT);
-                    if ($protectedNumbers->has($billingNumber)) continue;
-
-                    $statusEnum = BillingStatus::PARTIAL->value;
-                    if ($invoiceData['unpaid_amount'] == 0) {
-                        $statusEnum = BillingStatus::PAID->value;
-                    } elseif ($invoiceData['paid_amount'] == 0) {
-                        $statusEnum = BillingStatus::UNPAID->value;
-                    }
-
-                    $billing = Billing::create([
-                        'company_id' => $company->id,
-                        'billing_number' => $billingNumber,
-                        'total_amount' => $invoiceData['total_amount'],
-                        'paid_amount' => $invoiceData['paid_amount'],
-                        'outstanding_amount' => $invoiceData['unpaid_amount'],
-                        'status' => $statusEnum,
-                        'generated_by' => 1,
-                        'generated_at' => now(),
-                        'notes' => 'Migrasi Data Pembayaran',
-                        'created_at' => Carbon::create($invoiceData['year'], $invoiceData['month'], 1, 0, 0, 0),
-                        'updated_at' => Carbon::create($invoiceData['year'], $invoiceData['month'], 1, 0, 0, 0),
-                    ]);
-
-                    $billing->items()->createMany(array_values($invoiceData['items']));
+                if ($total <= 0) {
+                    $bar->advance();
+                    continue;
                 }
+
+                // Satu tagihan aktif per perusahaan (sesuai aturan createBilling)
+                $billingNumber = 'INV-' . $periodCode . '-' . str_pad($company->id, 4, '0', STR_PAD_LEFT);
+                if ($protectedNumbers->has($billingNumber)) {
+                    $billingNumber .= '-' . now()->format('dHis');
+                }
+
+                $billing = Billing::create([
+                    'company_id' => $company->id,
+                    'billing_number' => $billingNumber,
+                    'total_amount' => $total,
+                    'paid_amount' => 0,
+                    'outstanding_amount' => $total,
+                    'status' => BillingStatus::UNPAID->value,
+                    'generated_by' => 1,
+                    'generated_at' => now(),
+                    'notes' => 'Migrasi Data Pembayaran',
+                ]);
+
+                $billing->items()->createMany($items);
+                $created++;
 
                 $bar->advance();
             }
@@ -147,7 +124,7 @@ class MigrateBillingsCommand extends Command
             DB::commit();
             
             $this->newLine();
-            $this->info('Migration completed successfully.');
+            $this->info("Selesai. {$created} tagihan dibuat (hanya kendaraan yang belum lunas), {$skippedProtected} perusahaan dilewati karena tagihannya sedang diproses.");
 
         } catch (\Exception $e) {
             DB::rollBack();

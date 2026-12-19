@@ -25,6 +25,9 @@ class Vehicle extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const STATUS_LUNAS = 'LUNAS';
+    public const STATUS_TIDAK_LUNAS = 'TIDAK LUNAS';
+
     protected $fillable = [
         'company_id',
         'branch_id',
@@ -123,5 +126,60 @@ class Vehicle extends Model
             $q->where('plate_number', 'ilike', "%{$search}%")
               ->orWhere('route', 'ilike', "%{$search}%");
         });
+    }
+
+    /**
+     * Kendaraan lunas = masa berlaku IWKBU belum habis (akhir berlaku >= hari ini).
+     * Sama dengan rumus di Excel sumber: =IF(akhir_berlaku>=TODAY(),"LUNAS","TIDAK LUNAS").
+     */
+    public function scopePaidOff($query)
+    {
+        return $query->whereDate('expiry_date', '>=', today());
+    }
+
+    /** Kendaraan belum lunas: masa berlaku sudah lewat, atau tanggalnya tidak diketahui. */
+    public function scopeUnpaid($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('expiry_date')->orWhereDate('expiry_date', '<', today()));
+    }
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+
+    /**
+     * Status lunas dihitung dari tanggal akhir berlaku, bukan dari kolom payment_status,
+     * karena status berubah sendiri seiring waktu (hari ini lunas, besok bisa jatuh tempo).
+     */
+    public function isPaidOff(): bool
+    {
+        return $this->expiry_date !== null && $this->expiry_date->startOfDay()->gte(today());
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return $this->isPaidOff() ? self::STATUS_LUNAS : self::STATUS_TIDAK_LUNAS;
+    }
+
+    /**
+     * Normalisasi nilai "Status Lunas IWKBU" dari Excel. Kolom itu sering terbaca sebagai
+     * teks rumus (=IF(M2>=TODAY(),...)), jadi statusnya diturunkan dari akhir berlaku.
+     */
+    public static function resolvePaymentStatus(mixed $expiryDate, ?string $raw = null): string
+    {
+        $raw = strtoupper(trim((string) $raw));
+        if (in_array($raw, [self::STATUS_LUNAS, self::STATUS_TIDAK_LUNAS], true) && $expiryDate === null) {
+            return $raw;
+        }
+
+        if ($expiryDate === null || $expiryDate === '') {
+            return self::STATUS_TIDAK_LUNAS;
+        }
+
+        $date = $expiryDate instanceof \DateTimeInterface
+            ? \Illuminate\Support\Carbon::instance($expiryDate)
+            : \Illuminate\Support\Carbon::parse($expiryDate);
+
+        return $date->startOfDay()->gte(today()) ? self::STATUS_LUNAS : self::STATUS_TIDAK_LUNAS;
     }
 }

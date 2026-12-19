@@ -25,10 +25,12 @@ class VehicleService
             }
         }
 
-        if (request()->has('payment_status') && request('payment_status') != '') {
-            $val = request('payment_status');
-            Log::info("Applying filter payment_status = [{$val}]");
-            $query->where('vehicles.payment_status', $val);
+        // Status lunas dihitung dari akhir berlaku (lihat Vehicle::isPaidOff)
+        $paymentFilter = strtoupper(trim((string) request('payment_status')));
+        if ($paymentFilter === Vehicle::STATUS_LUNAS) {
+            $query->paidOff();
+        } elseif (in_array($paymentFilter, [Vehicle::STATUS_TIDAK_LUNAS, 'BELUM LUNAS'], true)) {
+            $query->unpaid();
         }
 
         if (request()->has('vehicle_status') && request('vehicle_status') != '') {
@@ -64,12 +66,9 @@ class VehicleService
                 return 'Rp ' . number_format($fine, 0, ',', '.');
             })
             ->editColumn('payment_status', function (Vehicle $vehicle) {
-                if ($vehicle->payment_status === 'LUNAS') {
-                    return '<span class="badge bg-success">Lunas</span>';
-                } elseif ($vehicle->payment_status === 'BELUM LUNAS') {
-                    return '<span class="badge bg-danger">Belum Lunas</span>';
-                }
-                return $vehicle->payment_status ?? '-';
+                return $vehicle->isPaidOff()
+                    ? '<span class="badge bg-success">Lunas</span>'
+                    : '<span class="badge bg-danger">Belum Lunas</span>';
             })
             ->addColumn('action', function (Vehicle $vehicle) {
                 return view('master.vehicles._action', compact('vehicle'))->render();

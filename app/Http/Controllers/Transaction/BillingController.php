@@ -77,9 +77,12 @@ class BillingController extends Controller
             return response()->json([]);
         }
 
+        // Hanya kendaraan yang belum lunas (akhir berlaku sudah lewat) yang bisa ditagih
         $vehicles = Vehicle::with('tariff')
             ->active()
+            ->unpaid()
             ->where('company_id', $companyId)
+            ->orderBy('plate_number')
             ->get()
             ->map(function ($vehicle) {
                 // Calculate total arrears based on arrears_months
