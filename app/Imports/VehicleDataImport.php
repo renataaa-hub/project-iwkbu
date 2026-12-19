@@ -47,6 +47,7 @@ class VehicleDataImport implements ToCollection, WithHeadingRow, WithChunkReadin
                 status_kendaraan: $row['status_kendaraan'] ?? null,
                 kode_po: $row['kode_po'] ?? null,
                 nama_po: $row['nama_po'] ?? null,
+                nama_cabang: $row['nama_cabang_wilayah'] ?? $row['nama_cabang'] ?? null,
                 formula: $row['formula'] ?? null,
                 tarif: $this->parseFloat($row['tarif'] ?? null),
                 jenis_kendaraan: $row['jenis_kendaraan'] ?? null,

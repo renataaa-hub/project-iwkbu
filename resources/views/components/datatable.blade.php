@@ -1,4 +1,4 @@
-@props(['id', 'url' => '', 'columns' => [], 'responsive' => true, 'scrollX' => false])
+@props(['id', 'url' => '', 'columns' => [], 'responsive' => false, 'scrollX' => false, 'defaultOrder' => "[[0, 'desc']]"])
 
 <table id="{{ $id }}" class="table table-bordered table-striped table-hover w-100 {{ $attributes->get('class') }}">
     <thead>
@@ -21,16 +21,17 @@
             scrollX: {{ $scrollX ? 'true' : 'false' }},
             autoWidth: false,
             language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json',
+                url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/id.json',
             },
-            pageLength: {{ config('iwkbu.pagination.datatable_per_page', 25) }}
+            pageLength: {{ config('iwkbu.pagination.datatable_per_page', 25) }},
+            order: {!! is_array($defaultOrder) ? json_encode($defaultOrder) : $defaultOrder !!}
         };
 
         @if($url)
             tableConfig.processing = true;
             tableConfig.serverSide = true;
             tableConfig.ajax = {
-                url: "{{ $url }}",
+                url: @json($url),
                 data: function(d) {
                     let callbackName = 'datatableDataCallback_' + '{{ str_replace('-', '_', $id) }}';
                     if (typeof window[callbackName] === 'function') {

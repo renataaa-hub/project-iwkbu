@@ -9,7 +9,7 @@ class StoreVehicleTypeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('vehicle_types.create');
+        return $this->user()->can('vehicle-types.create');
     }
 
     public function rules(): array

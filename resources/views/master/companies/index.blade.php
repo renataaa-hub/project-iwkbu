@@ -5,7 +5,13 @@
 
 @section('breadcrumb')
     <li class="breadcrumb-item active">Master Data</li>
-    <li class="breadcrumb-item active">Perusahaan</li>
+    @if($filterBranch)
+        <li class="breadcrumb-item"><a href="{{ route('master.branches.index') }}">Cabang</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('master.companies.index') }}">Perusahaan</a></li>
+        <li class="breadcrumb-item active">{{ $filterBranch->name }}</li>
+    @else
+        <li class="breadcrumb-item active">Perusahaan</li>
+    @endif
 @endsection
 
 @section('content')
@@ -23,9 +29,17 @@
                 </div>
             </x-slot>
 
+            @include('master._drill_filter', [
+                'filters' => ['Cabang' => $filterBranch?->name],
+                'resetUrl' => route('master.companies.index'),
+            ])
+            @if($filterBranch)
+                <p class="text-muted fs-sm mb-2">Klik nama perusahaan untuk melihat kendaraannya di {{ $filterBranch->name }}. Jumlah kendaraan dihitung untuk cabang ini.</p>
+            @endif
+
             <div class="table-responsive">
-                <x-datatable id="company-table" :url="route('master.companies.index')" :columns="[
-                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
+                <x-datatable id="company-table" :url="route('master.companies.index', request()->only('branch_id'))" :default-order="[[4, 'desc']]" :columns="[
+                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => true, 'searchable' => false],
                     ['data' => 'code', 'name' => 'code', 'label' => 'Kode', 'width' => '10%'],
                     ['data' => 'name', 'name' => 'name', 'label' => 'Nama Perusahaan', 'width' => '25%'],
                     ['data' => 'npwp', 'name' => 'npwp', 'label' => 'NPWP', 'width' => '15%'],

@@ -44,6 +44,11 @@ class Company extends Model
         return $this->hasMany(Vehicle::class);
     }
 
+    public function collectionVisits(): HasMany
+    {
+        return $this->hasMany(CollectionVisit::class);
+    }
+
     public function billings(): HasMany
     {
         return $this->hasMany(Billing::class);

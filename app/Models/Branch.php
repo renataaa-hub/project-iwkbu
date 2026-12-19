@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Model Branch — Cabang Jasa Raharja.
  *
  * Relasi:
- * - hasMany Counter (loket di bawah cabang)
+ * - hasMany Vehicle (kendaraan per Nama Cabang / Wilayah)
  * - hasMany User (user yang ditugaskan)
  */
 class Branch extends Model
@@ -38,9 +38,9 @@ class Branch extends Model
     // RELATIONSHIPS
     // =========================================================
 
-    public function counters(): HasMany
+    public function vehicles(): HasMany
     {
-        return $this->hasMany(Counter::class);
+        return $this->hasMany(Vehicle::class);
     }
 
     public function users(): HasMany

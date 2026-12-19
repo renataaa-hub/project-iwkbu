@@ -25,7 +25,7 @@
 
             <div class="table-responsive">
                 <x-datatable id="tariff-table" :url="route('master.tariffs.index')" :columns="[
-                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
+                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => true, 'searchable' => false],
                     ['data' => 'code', 'name' => 'code', 'label' => 'Kode Tarif', 'width' => '10%'],
                     ['data' => 'name', 'name' => 'name', 'label' => 'Nama Tarif', 'width' => '20%'],
                     ['data' => 'vehicle_type_name', 'name' => 'vehicleType.name', 'label' => 'Jenis Kendaraan', 'width' => '15%'],

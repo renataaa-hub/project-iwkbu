@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\Branch;
 use App\Repositories\Contracts\BranchRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class BranchRepository extends BaseRepository implements BranchRepositoryInterface
 {
@@ -16,7 +17,10 @@ class BranchRepository extends BaseRepository implements BranchRepositoryInterfa
     public function getDatatableQuery(): Builder
     {
         return $this->model->newQuery()
-            ->withCount('counters')
-            ->select('branches.*');
+            ->select('branches.*')
+            ->withCount([
+                'vehicles',
+                'vehicles as companies_count' => fn ($query) => $query->select(DB::raw('count(distinct company_id)')),
+            ]);
     }
 }

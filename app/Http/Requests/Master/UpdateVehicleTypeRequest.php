@@ -9,7 +9,7 @@ class UpdateVehicleTypeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('vehicle_types.edit');
+        return $this->user()->can('vehicle-types.edit');
     }
 
     public function rules(): array

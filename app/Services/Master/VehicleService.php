@@ -18,10 +18,19 @@ class VehicleService
         Log::info('Datatables Request URL:', ['url' => request()->fullUrl(), 'query' => request()->query()]);
         $query = $this->vehicleRepository->getDatatableQuery();
 
-        if (request()->has('payment_status') && request('payment_status') != '') {
-            $val = request('payment_status');
-            Log::info("Applying filter payment_status = [{$val}]");
-            $query->where('vehicles.payment_status', $val);
+        // Filter dari drill-down Cabang / Perusahaan / Jenis Kendaraan
+        foreach (['company_id', 'branch_id', 'vehicle_type_id'] as $column) {
+            if (request()->filled($column)) {
+                $query->where("vehicles.{$column}", request()->integer($column));
+            }
+        }
+
+        // Status lunas dihitung dari akhir berlaku (lihat Vehicle::isPaidOff)
+        $paymentFilter = strtoupper(trim((string) request('payment_status')));
+        if ($paymentFilter === Vehicle::STATUS_LUNAS) {
+            $query->paidOff();
+        } elseif (in_array($paymentFilter, [Vehicle::STATUS_TIDAK_LUNAS, 'BELUM LUNAS'], true)) {
+            $query->unpaid();
         }
 
         if (request()->has('vehicle_status') && request('vehicle_status') != '') {
@@ -42,9 +51,9 @@ class VehicleService
                 return $vehicle->vehicleType?->name ?? '-';
             })
             ->addColumn('branch_counter', function (Vehicle $vehicle) {
-                $counter = $vehicle->counter;
-                if (!$counter) return '-';
-                return ($counter->branch?->name ?? 'Cabang Default') . ' - ' . $counter->name;
+                $branch = e($vehicle->branch?->name ?? '-');
+                $counter = $vehicle->counter?->code;
+                return $counter ? "{$branch}<br><small class=\"text-muted\">Loket {$counter}</small>" : $branch;
             })
             ->editColumn('registration_date', function (Vehicle $vehicle) {
                 return $vehicle->registration_date ? $vehicle->registration_date->format('d/m/Y') : '-';
@@ -57,12 +66,9 @@ class VehicleService
                 return 'Rp ' . number_format($fine, 0, ',', '.');
             })
             ->editColumn('payment_status', function (Vehicle $vehicle) {
-                if ($vehicle->payment_status === 'LUNAS') {
-                    return '<span class="badge bg-success">Lunas</span>';
-                } elseif ($vehicle->payment_status === 'BELUM LUNAS') {
-                    return '<span class="badge bg-danger">Belum Lunas</span>';
-                }
-                return $vehicle->payment_status ?? '-';
+                return $vehicle->isPaidOff()
+                    ? '<span class="badge bg-success">Lunas</span>'
+                    : '<span class="badge bg-danger">Belum Lunas</span>';
             })
             ->addColumn('action', function (Vehicle $vehicle) {
                 return view('master.vehicles._action', compact('vehicle'))->render();
@@ -73,7 +79,7 @@ class VehicleService
                 }
                 return '<span class="badge bg-secondary">Nonaktif</span>';
             })
-            ->rawColumns(['action', 'is_active', 'payment_status'])
+            ->rawColumns(['action', 'is_active', 'payment_status', 'branch_counter'])
             ->make(true);
     }
 

@@ -5,7 +5,19 @@
 
 @section('breadcrumb')
     <li class="breadcrumb-item active">Master Data</li>
-    <li class="breadcrumb-item active">Kendaraan</li>
+    @if($filterBranch)
+        <li class="breadcrumb-item"><a href="{{ route('master.branches.index') }}">Cabang</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('master.companies.index', ['branch_id' => $filterBranch->id]) }}">{{ $filterBranch->name }}</a></li>
+    @elseif($filterCompany)
+        <li class="breadcrumb-item"><a href="{{ route('master.companies.index') }}">Perusahaan</a></li>
+    @elseif($filterVehicleType)
+        <li class="breadcrumb-item"><a href="{{ route('master.vehicle-types.index') }}">Jenis Kendaraan</a></li>
+    @endif
+    @if($filterCompany || $filterVehicleType)
+        <li class="breadcrumb-item active">{{ $filterCompany?->name ?? $filterVehicleType?->name }}</li>
+    @else
+        <li class="breadcrumb-item active">Kendaraan</li>
+    @endif
 @endsection
 
 @section('content')
@@ -23,13 +35,22 @@
                 </div>
             </x-slot>
 
+            @include('master._drill_filter', [
+                'filters' => [
+                    'Cabang' => $filterBranch?->name,
+                    'Perusahaan' => $filterCompany?->name,
+                    'Jenis' => $filterVehicleType?->name,
+                ],
+                'resetUrl' => route('master.vehicles.index'),
+            ])
+
             <div class="table-responsive">
-                <x-datatable id="vehicle-table" :url="route('master.vehicles.index')" :columns="[
-                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
+                <x-datatable id="vehicle-table" :url="route('master.vehicles.index', request()->only(['company_id', 'branch_id', 'vehicle_type_id']))" :columns="[
+                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => true, 'searchable' => false],
                     ['data' => 'plate_number', 'name' => 'plate_number', 'label' => 'Nomor Polisi', 'width' => '10%'],
                     ['data' => 'company_name', 'name' => 'company.name', 'label' => 'Perusahaan', 'width' => '20%'],
                     ['data' => 'vehicle_type_name', 'name' => 'vehicleType.name', 'label' => 'Jenis', 'width' => '15%'],
-                    ['data' => 'branch_counter', 'name' => 'counter.name', 'label' => 'Loket Pendaftaran', 'width' => '20%', 'searchable' => false],
+                    ['data' => 'branch_counter', 'name' => 'branch.name', 'label' => 'Cabang / Wilayah', 'width' => '20%'],
                     ['data' => 'is_active', 'name' => 'is_active', 'label' => 'Status', 'width' => '10%', 'class' => 'text-center'],
                     ['data' => 'action', 'name' => 'action', 'label' => 'Aksi', 'width' => '15%', 'orderable' => false, 'searchable' => false, 'class' => 'text-center']
                 ]">
@@ -59,11 +80,11 @@
                 </select>
             </div>
             <div class="col-md-4 mb-3">
-                <label for="counter_id" class="form-label">Loket Pendaftaran <span class="text-danger">*</span></label>
-                <select class="form-select" id="counter_id" name="counter_id" required>
-                    <option value="">-- Pilih Loket --</option>
-                    @foreach($counters as $counter)
-                        <option value="{{ $counter->id }}" {{ old('counter_id') == $counter->id ? 'selected' : '' }}>{{ $counter->branch?->name ?? 'Cabang Tidak Diketahui' }} - {{ $counter->name }}</option>
+                <label for="branch_id" class="form-label">Cabang / Wilayah <span class="text-danger">*</span></label>
+                <select class="form-select" id="branch_id" name="branch_id" required>
+                    <option value="">-- Pilih Cabang --</option>
+                    @foreach($branches as $branch)
+                        <option value="{{ $branch->id }}" {{ old('branch_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -164,9 +185,9 @@
             vtOptions += `<option value="{{ $vt->id }}" ${vehicle.vehicle_type_id == {{ $vt->id }} ? 'selected' : ''}>{{ $vt->name }}</option>`;
         @endforeach
 
-        let counterOptions = '';
-        @foreach($counters as $counter)
-            counterOptions += `<option value="{{ $counter->id }}" ${vehicle.counter_id == {{ $counter->id }} ? 'selected' : ''}>{{ $counter->branch?->name ?? 'Cabang Tidak Diketahui' }} - {{ $counter->name }}</option>`;
+        let branchOptions = '';
+        @foreach($branches as $branch)
+            branchOptions += `<option value="{{ $branch->id }}" ${vehicle.branch_id == {{ $branch->id }} ? 'selected' : ''}>{{ $branch->name }}</option>`;
         @endforeach
 
         let bsModalHtml = `
@@ -194,10 +215,10 @@
                                         </select>
                                     </div>
                                     <div class="col-md-4 mb-3">
-                                        <label class="form-label">Loket Pendaftaran <span class="text-danger">*</span></label>
-                                        <select class="form-select" name="counter_id" required>
-                                            <option value="">-- Pilih Loket --</option>
-                                            \${counterOptions}
+                                        <label class="form-label">Cabang / Wilayah <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="branch_id" required>
+                                            <option value="">-- Pilih Cabang --</option>
+                                            \${branchOptions}
                                         </select>
                                     </div>
                                 </div>

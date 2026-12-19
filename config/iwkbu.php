@@ -39,7 +39,29 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'upload' => [
+    /*
+    |--------------------------------------------------------------------------
+    | Kunjungan Penagihan (On Going / Data Selesai)
+    |--------------------------------------------------------------------------
+    */
+
+    'visit' => [
+        // Zona waktu untuk tampilan & cap waktu foto (data tetap disimpan dalam UTC)
+        'timezone' => 'Asia/Jakarta',
+        'timezone_label' => 'WIB',
+
+        // Kota penerbitan surat
+        'letter_city' => 'Surabaya',
+
+        // Ukuran maksimum file (KB)
+        'max_photo_size' => 10240,
+        'max_signed_letter_size' => 10240,
+
+        // Sisi terpanjang foto setelah diberi cap (px)
+        'photo_max_dimension' => 1600,
+    ],
+
+        'upload' => [
         // Maksimum ukuran file upload (MB)
         'max_file_size' => 5,
 

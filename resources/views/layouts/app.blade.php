@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — IWKBU Monitoring</title>
+    @include('partials.pwa')
 
-    {{-- Google Fonts: Inter --}}
+    {{-- Google Fonts: Chivo (sama dengan landing page dan halaman login) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400..700&display=swap" rel="stylesheet">
 
     {{-- AdminLTE 3 + Bootstrap 5 --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
@@ -65,6 +66,35 @@
         .main-sidebar {
             background-color: var(--sidebar-bg) !important;
             border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Di HP, 100vh ikut menghitung area di balik bilah alamat/navigasi browser sehingga menu
+           paling bawah terpotong. Pakai tinggi layar yang terlihat (dvh) dan biarkan menu mengisi sisa ruang. */
+        .layout-fixed .main-sidebar {
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* AdminLTE menaruh logo dengan position: fixed setinggi 57px, padahal logo di sini lebih tinggi
+           sehingga menutupi menu pertama. Logo ikut alur flex agar menu dimulai tepat di bawahnya. */
+        .layout-navbar-fixed .wrapper .main-sidebar .brand-link {
+            position: relative;
+            top: auto;
+            flex-shrink: 0;
+        }
+
+        /* AdminLTE melewati aturan tinggi ini di iOS (@supports not -webkit-touch-callout),
+           sehingga di iPhone menu tidak bisa digulir. Ditetapkan ulang untuk semua browser. */
+        .layout-fixed .wrapper .main-sidebar .sidebar,
+        .layout-navbar-fixed.layout-fixed .wrapper .main-sidebar .sidebar {
+            flex: 1 1 auto;
+            height: auto;
+            margin-top: 0;
+            min-height: 0;
+            overflow-y: auto;
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
         }
 
         .main-sidebar .brand-link {
@@ -404,6 +434,76 @@
             color: var(--text-muted);
         }
 
+        /* ===== TAMPILAN HP ===== */
+        /* Tabel data digeser ke samping (bukan kolom disembunyikan); kontrol cari & halaman tetap di tempat */
+        .dataTables_wrapper .dt-row > [class*="col-"] {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Dropdown dengan pilihan panjang (mis. nama perusahaan) tidak boleh melebarkan halaman */
+        select.form-select,
+        select.form-control {
+            max-width: 100%;
+            text-overflow: ellipsis;
+        }
+
+        /* Dropdown notifikasi lonceng */
+        .main-header .notification-menu {
+            width: 320px;
+            max-width: calc(100vw - 16px);
+            left: auto;
+            right: 0;
+        }
+
+        /* Toast (mis. "Keterangan tersimpan") muncul di bawah navbar, tidak menutupinya */
+        .swal2-container.swal2-top,
+        .swal2-container.swal2-top-start,
+        .swal2-container.swal2-top-end,
+        .swal2-container.swal2-top-left,
+        .swal2-container.swal2-top-right {
+            top: calc(3.5rem + 1px) !important;
+        }
+
+        @media (max-width: 575.98px) {
+            /* Di HP dropdown notifikasi selebar layar, tepat di bawah navbar */
+            .main-header .notification-menu {
+                position: fixed !important;
+                top: calc(3.5rem + 1px) !important;
+                left: 8px !important;
+                right: 8px !important;
+                width: auto;
+                max-width: none;
+            }
+
+            .swal2-container.swal2-top,
+            .swal2-container.swal2-top-start,
+            .swal2-container.swal2-top-end,
+            .swal2-container.swal2-top-left,
+            .swal2-container.swal2-top-right {
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                padding: 8px !important;
+            }
+
+            .swal2-container .swal2-popup.swal2-toast {
+                width: 100% !important;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            /* Kolom tidak dipadatkan sampai teks pecah per kata; tabel melebar dan bisa digeser */
+            .dataTables_wrapper table.dataTable th,
+            .dataTables_wrapper table.dataTable td {
+                white-space: nowrap;
+            }
+
+            .content-header h1 {
+                font-size: 1.35rem;
+            }
+        }
+
         /* ===== UTILITIES ===== */
         .text-truncate-2 {
             display: -webkit-box;
@@ -416,6 +516,9 @@
         .fs-sm { font-size: 12px; }
         .fs-xs { font-size: 11px; }
     </style>
+
+    {{-- Tema IWKBU Jatim: warna, huruf, kartu, tombol dan badge senada dengan landing page --}}
+    <link rel="stylesheet" href="{{ asset('css/theme-jr.css') }}?v={{ filemtime(public_path('css/theme-jr.css')) }}">
 
     @stack('styles')
 </head>
@@ -458,6 +561,15 @@
                             <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
                         </div>
                     @endif
+
+                    @foreach(['warning' => 'exclamation-triangle', 'info' => 'info-circle'] as $type => $icon)
+                        @if(session($type))
+                            <div class="alert alert-{{ $type }} alert-dismissible fade show py-2" role="alert">
+                                <i class="fas fa-{{ $icon }} me-1"></i> {{ session($type) }}
+                                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+                            </div>
+                        @endif
+                    @endforeach
 
                     @if(session('error'))
                         <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
@@ -515,8 +627,12 @@
     {{-- Global JS Configuration --}}
     <script>
         // CSRF Token for AJAX
-        $.ajaxSetup({
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+        // Token CSRF hanya untuk permintaan ke server sendiri; CDN (mis. file bahasa DataTables)
+        // menolak header tambahan ini sehingga permintaannya gagal.
+        $.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+            if (!options.crossDomain) {
+                jqXHR.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
+            }
         });
 
         // Select2 defaults
@@ -533,6 +649,60 @@
             timer: 3000,
             timerProgressBar: true,
         });
+
+        // Komponen modal (components/modal.blade.php) merender slot footer di luar form, sehingga tombol submit di footer
+        // tidak terhubung ke form. Kirimkan form di badan modal yang sama (tetap dengan validasi browser).
+        $(document).on('click', '.modal-footer button[type="submit"]', function (e) {
+            if (this.form) return;
+            const form = $(this).closest('.modal-content').find('.modal-body form').get(0);
+            if (!form) return;
+            e.preventDefault();
+            form.requestSubmit ? form.requestSubmit() : form.submit();
+        });
+
+        // Idempotency: setiap form POST membawa kunci unik. Jika tombol terklik berulang, server hanya
+        // memproses kiriman pertama (lihat EnsureIdempotentRequest). Kunci baru dibuat saat halaman dimuat ulang.
+        function idempotencyKey() {
+            return window.crypto?.randomUUID ? crypto.randomUUID()
+                : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        }
+        function ensureIdempotencyKey(form) {
+            if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post' || form.querySelector('input[name="_idempotency_key"]')) return;
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = '_idempotency_key';
+            input.value = idempotencyKey();
+            form.appendChild(input);
+        }
+        document.addEventListener('submit', e => ensureIdempotencyKey(e.target), true);
+        // form.submit() lewat JS (konfirmasi SweetAlert) tidak memicu event submit
+        const nativeSubmit = HTMLFormElement.prototype.submit;
+        HTMLFormElement.prototype.submit = function () {
+            ensureIdempotencyKey(this);
+            return nativeSubmit.call(this);
+        };
+        $.ajaxPrefilter(function (options) {
+            if ((options.type || 'GET').toUpperCase() === 'GET' || options.crossDomain) return;
+            options.headers = Object.assign({ 'X-Idempotency-Key': idempotencyKey() }, options.headers);
+        });
+
+        // Kunci tombol kirim setelah diklik agar pengguna tahu permintaannya sedang diproses
+        $(document).on('submit', 'form', function (e) {
+            if (e.isDefaultPrevented() || (this.getAttribute('method') || 'get').toLowerCase() !== 'post' || this.target === '_blank') return;
+            const buttons = $(this).find('button[type="submit"]').add(this.id ? $('button[type="submit"][form="' + this.id + '"]') : $());
+            buttons.prop('disabled', true).each(function () {
+                if (!$(this).find('.submit-spinner').length) {
+                    $(this).prepend('<span class="spinner-border spinner-border-sm me-1 submit-spinner" role="status" aria-hidden="true"></span>');
+                }
+            });
+            // Unduhan file tidak berpindah halaman: buka lagi tombolnya setelah beberapa detik
+            setTimeout(releaseSubmitButtons, 15000);
+        });
+        function releaseSubmitButtons() {
+            $('.submit-spinner').closest('button').prop('disabled', false).end().remove();
+        }
+        // Kembali ke halaman lewat tombol Back (bfcache): tombol tidak boleh tetap terkunci
+        window.addEventListener('pageshow', releaseSubmitButtons);
 
         // Confirm delete helper
         function confirmDelete(formId, message = 'Data yang dihapus tidak dapat dikembalikan!') {
@@ -558,6 +728,30 @@
         }
     </script>
 
+    <script>
+        // Tombol "Pasang Aplikasi" (Chrome/Edge Android & desktop)
+        (function () {
+            let deferredPrompt = null;
+            const item = document.getElementById('pwaInstallItem');
+            if (!item) return;
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                item.classList.remove('d-none');
+            });
+            window.addEventListener('appinstalled', () => item.classList.add('d-none'));
+
+            document.getElementById('pwaInstallBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                item.classList.add('d-none');
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

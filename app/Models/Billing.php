@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * - hasMany BillingItem
  * - hasOne Invoice
  * - hasMany Payment
+ * - hasOne CollectionVisit (kunjungan penagihan setelah dicetak)
  */
 class Billing extends Model
 {
@@ -74,6 +75,11 @@ class Billing extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function collectionVisit(): HasOne
+    {
+        return $this->hasOne(CollectionVisit::class);
     }
 
     // =========================================================

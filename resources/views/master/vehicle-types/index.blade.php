@@ -25,7 +25,7 @@
 
             <div class="table-responsive">
                 <x-datatable id="vehicle-type-table" :url="route('master.vehicle-types.index')" :columns="[
-                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => false, 'searchable' => false],
+                    ['data' => 'DT_RowIndex', 'name' => 'id', 'label' => 'No', 'width' => '5%', 'orderable' => true, 'searchable' => false],
                     ['data' => 'code', 'name' => 'code', 'label' => 'Kode Jenis', 'width' => '15%'],
                     ['data' => 'name', 'name' => 'name', 'label' => 'Nama Jenis', 'width' => '30%'],
                     ['data' => 'vehicles_count', 'name' => 'vehicles_count', 'label' => 'Jml Kendaraan', 'width' => '10%', 'searchable' => false],

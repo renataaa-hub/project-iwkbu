@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="alert alert-warning d-none" id="noVehicles">
-                    <i class="fas fa-exclamation-triangle me-2"></i> Tidak ada kendaraan aktif untuk perusahaan ini, atau kendaraan belum memiliki tarif.
+                    <i class="fas fa-exclamation-triangle me-2"></i> Tidak ada kendaraan yang belum lunas untuk perusahaan ini (semua masa berlaku IWKBU masih aktif).
                 </div>
 
                 <div class="table-responsive">

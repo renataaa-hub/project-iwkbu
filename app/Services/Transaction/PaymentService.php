@@ -2,9 +2,11 @@
 
 namespace App\Services\Transaction;
 
+use App\Enums\BillingStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Billing;
 use App\Models\Payment;
+use App\Models\PaymentVerification;
 use App\Repositories\Contracts\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,9 +17,10 @@ class PaymentService
         protected PaymentRepositoryInterface $paymentRepository
     ) {}
 
-    public function getDatatableData()
+    public function getDatatableData(?PaymentStatus $status = null)
     {
-        $query = $this->paymentRepository->getDatatableQuery();
+        $query = $this->paymentRepository->getDatatableQuery()
+            ->when($status, fn ($q) => $q->where('payments.status', $status));
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -30,12 +33,12 @@ class PaymentService
             ->editColumn('amount', function (Payment $payment) {
                 return $payment->formatted_amount;
             })
+            ->editColumn('payment_date', function (Payment $payment) {
+                return $payment->payment_date?->format('d/m/Y');
+            })
             ->editColumn('status', function (Payment $payment) {
-                return match($payment->status) {
-                    PaymentStatus::PENDING => '<span class="badge bg-warning text-dark">Pending</span>',
-                    PaymentStatus::VERIFIED => '<span class="badge bg-success">Terverifikasi</span>',
-                    PaymentStatus::REJECTED => '<span class="badge bg-danger">Ditolak</span>',
-                };
+                $textClass = $payment->status === PaymentStatus::PENDING ? ' text-dark' : '';
+                return '<span class="badge bg-' . $payment->status->badge() . $textClass . '">' . $payment->status->label() . '</span>';
             })
             ->addColumn('action', function (Payment $payment) {
                 return view('transaction.payments._action', compact('payment'))->render();
@@ -65,7 +68,7 @@ class PaymentService
             // Handle file upload if any
             $proofPath = null;
             if (isset($data['proof_file']) && $data['proof_file'] instanceof \Illuminate\Http\UploadedFile) {
-                $proofPath = $data['proof_file']->store('payments', 'public');
+                $proofPath = $data['proof_file']->store('payments', 'local');
             }
 
             // By default, payment is pending until verified by finance/admin
@@ -112,5 +115,46 @@ class PaymentService
             Log::error('Error cancelling payment: ' . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Verifikasi pembayaran oleh finance. Disetujui: nominal masuk ke tagihan (terbayar/sisa/status).
+     * Ditolak: tagihan tidak berubah, alasan dicatat agar petugas bisa mencatat ulang.
+     */
+    public function verifyPayment(Payment $payment, bool $approve, ?string $reason = null): Payment
+    {
+        return DB::transaction(function () use ($payment, $approve, $reason) {
+            $payment = Payment::lockForUpdate()->findOrFail($payment->id);
+
+            if ($payment->status !== PaymentStatus::PENDING) {
+                throw new \Exception('Pembayaran ini sudah ' . strtolower($payment->status->label()) . '.');
+            }
+
+            if ($approve) {
+                $billing = Billing::lockForUpdate()->findOrFail($payment->billing_id);
+
+                if ($payment->amount > $billing->outstanding_amount) {
+                    throw new \Exception('Nominal pembayaran melebihi sisa tagihan (Rp ' . number_format($billing->outstanding_amount, 0, ',', '.') . ').');
+                }
+
+                $billing->paid_amount += $payment->amount;
+                $billing->outstanding_amount -= $payment->amount;
+                $billing->status = $billing->outstanding_amount <= 0 ? BillingStatus::PAID : BillingStatus::PARTIAL;
+                $billing->save();
+            }
+
+            $status = $approve ? PaymentStatus::VERIFIED : PaymentStatus::REJECTED;
+            $payment->update(['status' => $status]);
+
+            PaymentVerification::create([
+                'payment_id' => $payment->id,
+                'status' => $status->value,
+                'rejection_reason' => $approve ? null : $reason,
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
+            ]);
+
+            return $payment;
+        });
     }
 }

@@ -37,9 +37,13 @@ class PasswordResetLinkController extends Controller
             $request->only('email')
         );
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        // Jawaban sama untuk email terdaftar maupun tidak, supaya halaman ini tidak bisa dipakai
+        // untuk menebak email mana yang punya akun. Hanya pembatasan percobaan yang ditampilkan sebagai error.
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->withInput($request->only('email'))
+                ->withErrors(['email' => __($status)]);
+        }
+
+        return back()->with('status', 'Jika email tersebut terdaftar, tautan atur ulang kata sandi sudah dikirim.');
     }
 }

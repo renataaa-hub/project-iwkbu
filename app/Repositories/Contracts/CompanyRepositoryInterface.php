@@ -7,5 +7,5 @@ interface CompanyRepositoryInterface extends BaseRepositoryInterface
     /**
      * Get datatable query builder
      */
-    public function getDatatableQuery();
+    public function getDatatableQuery(?int $branchId = null);
 }

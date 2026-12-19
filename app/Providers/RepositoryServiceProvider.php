@@ -13,7 +13,6 @@ class RepositoryServiceProvider extends ServiceProvider
      */
     public $bindings = [
         \App\Repositories\Contracts\BranchRepositoryInterface::class => \App\Repositories\Eloquent\BranchRepository::class,
-        \App\Repositories\Contracts\CounterRepositoryInterface::class => \App\Repositories\Eloquent\CounterRepository::class,
         \App\Repositories\Contracts\VehicleTypeRepositoryInterface::class => \App\Repositories\Eloquent\VehicleTypeRepository::class,
         \App\Repositories\Contracts\TariffRepositoryInterface::class => \App\Repositories\Eloquent\TariffRepository::class,
         \App\Repositories\Contracts\CompanyRepositoryInterface::class => \App\Repositories\Eloquent\CompanyRepository::class,

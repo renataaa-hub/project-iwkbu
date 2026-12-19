@@ -10,6 +10,8 @@ enum PaymentMethod: string
     case TRANSFER = 'TRANSFER';
     case CASH = 'CASH';
     case CHECK = 'CHECK';
+    case EDC = 'EDC';
+    case OTHER = 'OTHER';
 
     public function label(): string
     {
@@ -17,6 +19,8 @@ enum PaymentMethod: string
             self::TRANSFER => 'Transfer Bank',
             self::CASH => 'Tunai',
             self::CHECK => 'Cek/Giro',
+            self::EDC => 'EDC',
+            self::OTHER => 'Lainnya',
         };
     }
 }

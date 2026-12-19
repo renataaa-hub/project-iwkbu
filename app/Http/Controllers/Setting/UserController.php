@@ -19,14 +19,20 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
+        $onlyPending = $request->query('status') === 'pending';
+
         if ($request->ajax()) {
-            return $this->userService->getDatatableData();
+            return $this->userService->getDatatableData($onlyPending);
         }
 
+        $pendingCount = User::where('is_active', false)->count();
+
         $branches = Branch::active()->orderBy('name')->get();
-        $roles = Role::orderBy('name')->get();
+        $roles = Role::whereIn('name', \App\Enums\UserRole::names())->get()
+            ->sortBy(fn (Role $role) => array_search($role->name, \App\Enums\UserRole::names()))
+            ->values();
         
-        return view('setting.users.index', compact('branches', 'roles'));
+        return view('setting.users.index', compact('branches', 'roles', 'pendingCount', 'onlyPending'));
     }
 
     public function store(StoreUserRequest $request)
@@ -46,6 +52,16 @@ class UserController extends Controller
             return redirect()->route('setting.users.index')->with('success', 'User berhasil diperbarui.');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Gagal memperbarui user: ' . $e->getMessage());
+        }
+    }
+
+    public function activate(User $user)
+    {
+        try {
+            $this->userService->activateUser($user);
+            return redirect()->back()->with('success', "Akun {$user->name} diaktifkan.");
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal mengaktifkan user: ' . $e->getMessage());
         }
     }
 

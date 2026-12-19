@@ -13,10 +13,16 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
         parent::__construct($model);
     }
 
-    public function getDatatableQuery(): Builder
+    /**
+     * @param  int|null  $branchId  hanya perusahaan yang punya kendaraan di cabang ini; jumlah kendaraan dihitung per cabang
+     */
+    public function getDatatableQuery(?int $branchId = null): Builder
     {
+        $inBranch = fn ($query) => $query->where('branch_id', $branchId);
+
         return $this->model->newQuery()
             ->select('companies.*')
-            ->withCount('vehicles');
+            ->when($branchId, fn ($query) => $query->whereHas('vehicles', $inBranch))
+            ->withCount($branchId ? ['vehicles' => $inBranch] : 'vehicles');
     }
 }
