@@ -96,7 +96,7 @@
             <div class="card-header">Peringkat Cabang</div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0">
+                    <table class="table table-sm table-hover align-middle mb-0 table-dash">
                         <thead class="table-light">
                             <tr><th class="ps-3">Cabang</th><th class="text-end">Tunggakan</th><th class="text-end pe-3">Menunggak</th></tr>
                         </thead>
@@ -278,7 +278,8 @@
         fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.2, opacityTo: 0.05, stops: [0, 100] } },
         stroke: { curve: 'smooth', width: 2 },
         xaxis: { categories: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'] },
-        yaxis: { labels: { formatter: function(val) { return formatRupiah(val); } } },
+        yaxis: { labels: { formatter: formatRupiahShort } },
+        dataLabels: { enabled: false },
         tooltip: { y: { formatter: function(val) { return formatRupiah(val); } } },
         legend: { position: 'top' },
         grid: { borderColor: 'rgba(20,35,58,.10)', strokeDashArray: 3 }
@@ -291,7 +292,7 @@
         labels: @json($topOutstandingLabels),
         colors: ['#b42318', '#d9622b', '#e0a43a', '#2f8f83', '#0067b1'],
         legend: { show: false },
-        plotOptions: { pie: { donut: { size: '70%', labels: { show: true, total: { show: true, label: 'Total', formatter: function() { return 'Rp 0'; } } } } } }
+        plotOptions: { pie: { donut: { size: '70%', labels: { show: true, value: { formatter: function (v) { return formatRupiahShort(+v); } }, total: { show: true, label: 'Total', formatter: function (w) { return formatRupiahShort(w.globals.seriesTotals.reduce(function (a, b) { return a + b; }, 0)); } } } } } }
     };
     new ApexCharts(document.querySelector("#chart-outstanding"), outstandingOptions).render();
 
@@ -306,7 +307,9 @@
         plotOptions: { bar: { horizontal: true, borderRadius: 3, barHeight: '65%' } },
         colors: ['#b42318'],
         xaxis: { categories: @json($insight['branches']->pluck('name')), labels: { formatter: formatRupiahShort } },
+        yaxis: { labels: { maxWidth: 140, formatter: function (v) { return window.innerWidth < 576 ? String(v).replace(/^CABANG /, '') : v; } } },
         dataLabels: { enabled: true, formatter: formatRupiahShort, style: { fontSize: '11px' } },
+        responsive: [{ breakpoint: 576, options: { dataLabels: { enabled: false }, xaxis: { tickAmount: 2 } } }],
         tooltip: { y: { formatter: function (val, opts) {
             var b = @json($insight['branches']->map(fn ($b) => ['overdue' => $b->overdue, 'pct' => $b->overdue_pct, 'companies' => $b->companies]))[opts.dataPointIndex];
             return formatRupiah(val) + ' · ' + b.overdue.toLocaleString('id-ID') + ' kendaraan (' + b.pct + '%) · ' + b.companies + ' perusahaan';
