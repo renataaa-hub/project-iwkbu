@@ -15,6 +15,8 @@
         "setasign/fpdf": "^1.8",
         "setasign/fpdi": "^2.6",
         "spatie/laravel-permission": "^8.3",
+        "symfony/brevo-mailer": "^8.1",
+        "symfony/http-client": "^8.1",
         "yajra/laravel-datatables-oracle": "^13.1"
     },
     "require-dev": {
