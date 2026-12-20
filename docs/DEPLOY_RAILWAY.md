@@ -178,11 +178,18 @@ Postgres di Railway tidak otomatis punya backup harian seperti layanan database 
 2. Tetap simpan cadangan sendiri secara berkala, misalnya seminggu sekali dari laptop:
 
    ```bash
-   set -a; . ./.env.production; set +a
-   pg_dump --no-owner --no-acl -Fc -d "$RAILWAY_DATABASE_URL" -f backup-$(date +%F).dump
+   ./scripts/backup-railway.sh
    ```
 
-   Simpan file `.dump` di tempat aman (bukan di repo GitHub).
+   Skrip ini mengunduh **database** (`pg_dump` di dalam container Postgres) dan **file upload**
+   (foto kunjungan, bukti bayar, SPK, Excel dari volume aplikasi) ke
+   `~/Documents/iwkbu-backups/<tanggal>/`, memeriksa keduanya tidak kosong, dan menyisakan
+   8 backup terbaru (ubah dengan `KEEP=12 ./scripts/backup-railway.sh`).
+   Syaratnya: `railway login`, folder sudah `railway link` ke project, dan SSH key terdaftar
+   (`railway ssh keys list`). Database tidak perlu dibuka ke internet.
+
+   Simpan backup di tempat aman (bukan di repo GitHub): isinya data perusahaan, kendaraan, dan akun.
+   Cara memulihkan ada di komentar bagian atas skrip.
 
 ## Pemakaian sehari-hari
 
