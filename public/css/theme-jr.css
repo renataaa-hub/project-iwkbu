@@ -227,3 +227,14 @@ a:hover { color: var(--jr-action-hover); }
 .main-sidebar .nav-treeview > .nav-item > .nav-link > .nav-icon { font-size: 10px; }
 /* kaki kartu angka dashboard */
 .small-box .small-box-footer { background: var(--jr-bg) !important; color: var(--jr-ink) !important; border-top: 1px solid var(--jr-line); opacity: 1; }
+
+/* ===== Dashboard di layar HP ===== */
+.dash-company { padding: 12px 14px; border-bottom: 1px solid rgba(20, 35, 58, .08); }
+.dash-company:last-child { border-bottom: 0; }
+.dash-company .min-w-0 { min-width: 0; }
+@media (max-width: 575.98px) {
+    .table-dash { font-size: .8rem; }
+    .table-dash td, .table-dash th { padding-left: .4rem; padding-right: .4rem; }
+    .table-dash .ps-3 { padding-left: .75rem !important; }
+    .table-dash .pe-3 { padding-right: .75rem !important; }
+}

@@ -1,9 +1,9 @@
 {{-- Ringkasan tunggakan. $overview dari ArrearsInsightService::overview() --}}
 <div class="row">
-    <div class="col-lg-3 col-6 mb-3">
+    <div class="col-lg-3 col-sm-6 col-12 mb-3">
         <div class="p-3 bg-white rounded shadow-sm h-100" style="border-left: 4px solid #b42318;">
             <p class="text-muted mb-1 small fw-bold text-uppercase">Estimasi Tunggakan</p>
-            <h4 class="mb-0 fw-bold text-danger">Rp {{ number_format($overview['amount'], 0, ',', '.') }}</h4>
+            <h4 class="mb-0 fw-bold text-danger text-nowrap">Rp {{ number_format($overview['amount'], 0, ',', '.') }}</h4>
             <small class="text-secondary">{{ number_format($overview['companies'], 0, ',', '.') }} perusahaan menunggak</small>
         </div>
     </div>
@@ -21,7 +21,7 @@
             <small class="text-secondary">rata-rata · terlama {{ $overview['max_months'] }} bulan</small>
         </div>
     </div>
-    <div class="col-lg-3 col-6 mb-3">
+    <div class="col-lg-3 col-sm-6 col-12 mb-3">
         <div class="p-3 bg-white rounded shadow-sm h-100" style="border-left: 4px solid #e0a43a;">
             <p class="text-muted mb-1 small fw-bold text-uppercase">Jatuh Tempo 30 Hari</p>
             <h4 class="mb-0 fw-bold">{{ number_format($overview['due_soon'], 0, ',', '.') }}</h4>

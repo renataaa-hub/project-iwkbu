@@ -89,11 +89,11 @@
         new ApexCharts(document.querySelector('#status-{{ $key }}'), {
             series: [{ name: 'Kendaraan', data: @json($statuses->pluck('overdue')->map(fn ($v) => (int) $v)) }],
             chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Chivo' },
-            plotOptions: { bar: { horizontal: true, borderRadius: 3, distributed: true } },
+            plotOptions: { bar: { horizontal: true, borderRadius: 3, distributed: true, dataLabels: { position: 'top' } } },
             colors: @json($statuses->pluck('status')->map(fn ($s) => $s === 'BEROPERASI' ? '#0067b1' : ($s === 'ARMADA BARU' ? '#1d7a46' : '#d9622b'))),
             xaxis: { categories: @json($statuses->pluck('status')), tickAmount: 3, labels: { formatter: val => Math.round(val).toLocaleString('id-ID') } },
             legend: { show: false },
-            dataLabels: { enabled: true, style: { fontSize: '11px' } },
+            dataLabels: { enabled: true, offsetX: 24, formatter: val => val.toLocaleString('id-ID'), style: { fontSize: '11px', colors: ['#14233a'] } },
             tooltip: { y: { formatter: (val, opts) => val.toLocaleString('id-ID') + ' kendaraan · ' + formatRupiah(@json($statuses->pluck('amount')->map(fn ($v) => (float) $v))[opts.dataPointIndex]) } },
             grid: { borderColor: '#e2e8f0', strokeDashArray: 3 },
         }).render();

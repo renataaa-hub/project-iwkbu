@@ -68,7 +68,8 @@ class DashboardService
 
         // Outstanding per Perusahaan (Top 5)
         $topOutstanding = Company::withSum('billings as total_outstanding', 'outstanding_amount')
-            ->orderByDesc('total_outstanding')
+            // NULLS LAST: perusahaan tanpa tagihan (sum NULL) jangan menempati Top 5
+            ->orderByRaw('total_outstanding DESC NULLS LAST')
             ->limit(5)
             ->get()
             ->filter(function ($company) {
