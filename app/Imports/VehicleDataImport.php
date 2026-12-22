@@ -8,9 +8,12 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use App\Models\DocumentUploadRow;
 
-class VehicleDataImport implements ToCollection, WithHeadingRow, WithChunkReading, WithMultipleSheets
+// WithCalculatedFormulas: Excel IWKBU memakai rumus (STATUS LUNAS, BULAN & Rp MENUNGGAK);
+// tanpa ini yang terbaca adalah teks rumusnya, bukan hasilnya.
+class VehicleDataImport implements ToCollection, WithHeadingRow, WithChunkReading, WithMultipleSheets, WithCalculatedFormulas
 {
     private int $documentUploadId;
     private int $rowCounter = 1; // Start after header
@@ -56,7 +59,7 @@ class VehicleDataImport implements ToCollection, WithHeadingRow, WithChunkReadin
                 mulai_berlaku: $this->parseDate($row['mulai_berlaku'] ?? null),
                 akhir_berlaku: $this->parseDate($row['akhir_berlaku'] ?? null),
                 status_lunas_iwkbu: $row['status_lunas_iwkbu'] ?? null,
-                jmlh_bulan_menunggak: isset($row['jmlh_bulan_menunggak']) ? (int) $row['jmlh_bulan_menunggak'] : null,
+                jmlh_bulan_menunggak: is_numeric($row['jmlh_bulan_menunggak'] ?? null) ? max(0, (int) $row['jmlh_bulan_menunggak']) : null,
                 jmlh_rp_menunggak: $this->parseFloat($row['jmlh_rp_menunggak'] ?? null)
             );
 
@@ -93,6 +96,9 @@ class VehicleDataImport implements ToCollection, WithHeadingRow, WithChunkReadin
     private function parseFloat($value): ?float
     {
         if (empty($value)) return null;
+        if (is_int($value) || is_float($value)) return (float) $value;
+        // Nilai error rumus Excel (#NUM!, #VALUE!, dst.) atau sisa teks rumus bukan angka
+        if (is_string($value) && (str_starts_with($value, '#') || str_starts_with($value, '='))) return null;
         // Remove non-numeric characters except dot and comma
         $cleanString = preg_replace('/[^0-9.,]/', '', $value);
         // Replace comma with dot if needed (depending on locale)

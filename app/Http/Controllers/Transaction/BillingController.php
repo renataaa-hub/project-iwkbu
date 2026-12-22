@@ -85,8 +85,8 @@ class BillingController extends Controller
             ->orderBy('plate_number')
             ->get()
             ->map(function ($vehicle) {
-                // Calculate total arrears based on arrears_months
-                $months = $vehicle->arrears_months > 0 ? $vehicle->arrears_months : 1;
+                // Bulan menunggak dihitung dari akhir masa berlaku (sama dengan dashboard), minimal 1 bulan
+                $months = max(1, Vehicle::monthsOverdue($vehicle->expiry_date));
                 $amount = $months * ($vehicle->tariff ? $vehicle->tariff->amount : 0);
                 
                 return [

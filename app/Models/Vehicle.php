@@ -165,6 +165,30 @@ class Vehicle extends Model
      * Normalisasi nilai "Status Lunas IWKBU" dari Excel. Kolom itu sering terbaca sebagai
      * teks rumus (=IF(M2>=TODAY(),...)), jadi statusnya diturunkan dari akhir berlaku.
      */
+    /**
+     * Bulan menunggak dari akhir masa berlaku, sama dengan perhitungan dashboard
+     * (ArrearsInsightService): bulan penuh sejak akhir berlaku + 1 untuk bulan berjalan.
+     * Belum lewat / tanpa tanggal = 0.
+     */
+    public static function monthsOverdue(mixed $expiryDate): int
+    {
+        if ($expiryDate === null || $expiryDate === '') {
+            return 0;
+        }
+
+        $date = $expiryDate instanceof \DateTimeInterface
+            ? \Illuminate\Support\Carbon::instance($expiryDate)->startOfDay()
+            : \Illuminate\Support\Carbon::parse($expiryDate)->startOfDay();
+
+        if ($date->gte(today())) {
+            return 0;
+        }
+
+        $diff = $date->diff(today());
+
+        return $diff->y * 12 + $diff->m + 1;
+    }
+
     public static function resolvePaymentStatus(mixed $expiryDate, ?string $raw = null): string
     {
         $raw = strtoupper(trim((string) $raw));
