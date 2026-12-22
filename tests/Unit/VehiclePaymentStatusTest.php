@@ -29,4 +29,17 @@ class VehiclePaymentStatusTest extends TestCase
         $this->assertSame('TIDAK LUNAS', $vehicle->paymentStatusLabel());
         Carbon::setTestNow();
     }
+    public function test_months_overdue_counts_from_expiry_date(): void
+    {
+        Carbon::setTestNow('2026-12-22');
+
+        $this->assertSame(0, Vehicle::monthsOverdue(null));
+        $this->assertSame(0, Vehicle::monthsOverdue('2026-12-22')); // berakhir hari ini: masih lunas
+        $this->assertSame(0, Vehicle::monthsOverdue('2027-01-10'));
+        $this->assertSame(1, Vehicle::monthsOverdue('2026-12-21')); // lewat sehari = bulan berjalan
+        $this->assertSame(2, Vehicle::monthsOverdue('2026-11-22'));
+        $this->assertSame(44, Vehicle::monthsOverdue('2023-05-07')); // Excel DATEDIF = 43 bulan penuh, +1 bulan berjalan
+
+        Carbon::setTestNow();
+    }
 }

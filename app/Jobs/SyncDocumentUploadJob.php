@@ -162,7 +162,7 @@ class SyncDocumentUploadJob implements ShouldQueue
                     'counter_id' => $counter?->id,
                     'registration_date' => $row->mulai_berlaku,
                     'expiry_date' => $row->akhir_berlaku,
-                    'arrears_months' => (int) $row->jmlh_bulan_menunggak,
+                    'arrears_months' => Vehicle::monthsOverdue($row->akhir_berlaku),
                     'payment_status' => Vehicle::resolvePaymentStatus($row->akhir_berlaku, $row->status_lunas_iwkbu),
                     'vehicle_status' => $row->status_kendaraan ? strtoupper(trim($row->status_kendaraan)) : null,
                     'is_active' => true
