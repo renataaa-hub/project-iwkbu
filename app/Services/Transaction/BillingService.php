@@ -90,7 +90,9 @@ class BillingService
                     throw new \Exception("Kendaraan {$vehicle->plate_number} tidak memiliki tarif aktif.");
                 }
                 
-                $amount = $vehicle->tariff->amount;
+                // Sama dengan pratinjau di form & tagihan otomatis: bulan menunggak x tarif (minimal 1 bulan)
+                $months = max(1, \App\Models\Vehicle::monthsOverdue($vehicle->expiry_date));
+                $amount = $months * $vehicle->tariff->amount;
                 $totalAmount += $amount;
                 
                 $items[] = [

@@ -46,7 +46,8 @@ class VisitPhotoProcessor
         if ($dateTime) {
             try {
                 // Jam kamera adalah jam lokal perangkat
-                $result['taken_at'] = Carbon::createFromFormat('Y:m:d H:i:s', $dateTime, config('iwkbu.visit.timezone'))->utc();
+                $result['taken_at'] = Carbon::createFromFormat('Y:m:d H:i:s', $dateTime, config('iwkbu.visit.timezone'))
+                    ->timezone(config('app.timezone'));
             } catch (\Throwable) {
                 // format tanggal EXIF tidak dikenali
             }

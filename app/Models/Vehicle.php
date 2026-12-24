@@ -47,8 +47,9 @@ class Vehicle extends Model
     protected function casts(): array
     {
         return [
-            'registration_date' => 'date',
-            'expiry_date' => 'date',
+            // Format Y-m-d saat diserialisasi agar terbaca input tanggal di form edit
+            'registration_date' => 'date:Y-m-d',
+            'expiry_date' => 'date:Y-m-d',
             'is_active' => 'boolean',
         ];
     }
