@@ -195,30 +195,30 @@
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Kendaraan: \${vehicle.plate_number}</h5>
+                            <h5 class="modal-title">Edit Kendaraan: ${vehicle.plate_number}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="\${updateUrl}" method="POST" id="editForm">
+                            <form action="${updateUrl}" method="POST" id="editForm">
                                 @csrf
                                 @method('PUT')
                                 <div class="row">
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Nomor Polisi <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control text-uppercase" name="plate_number" value="\${vehicle.plate_number}" required maxlength="20">
+                                        <input type="text" class="form-control text-uppercase" name="plate_number" value="${vehicle.plate_number}" required maxlength="20">
                                     </div>
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Perusahaan <span class="text-danger">*</span></label>
                                         <select class="form-select" name="company_id" required>
                                             <option value="">-- Pilih Perusahaan --</option>
-                                            \${compOptions}
+                                            ${compOptions}
                                         </select>
                                     </div>
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Cabang / Wilayah <span class="text-danger">*</span></label>
                                         <select class="form-select" name="branch_id" required>
                                             <option value="">-- Pilih Cabang --</option>
-                                            \${branchOptions}
+                                            ${branchOptions}
                                         </select>
                                     </div>
                                 </div>
@@ -227,7 +227,7 @@
                                         <label class="form-label">Jenis Kendaraan <span class="text-danger">*</span></label>
                                         <select class="form-select" name="vehicle_type_id" required onchange="filterTariffs(this.value, 'edit_tariff_id')">
                                             <option value="">-- Pilih Jenis Kendaraan --</option>
-                                            \${vtOptions}
+                                            ${vtOptions}
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
@@ -239,20 +239,20 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Trayek / Rute</label>
-                                    <input type="text" class="form-control" name="route" value="\${vehicle.route || ''}" maxlength="255">
+                                    <input type="text" class="form-control" name="route" value="${vehicle.route || ''}" maxlength="255">
                                 </div>
                                 <div class="row">
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Tanggal Registrasi</label>
-                                        <input type="date" class="form-control" name="registration_date" value="\${vehicle.registration_date || ''}">
+                                        <input type="date" class="form-control" name="registration_date" value="${vehicle.registration_date || ''}">
                                     </div>
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Tanggal Jatuh Tempo Izin</label>
-                                        <input type="date" class="form-control" name="expiry_date" value="\${vehicle.expiry_date || ''}">
+                                        <input type="date" class="form-control" name="expiry_date" value="${vehicle.expiry_date || ''}">
                                     </div>
                                     <div class="col-md-4 mb-3 d-flex align-items-end">
                                         <div class="form-check form-switch mb-2">
-                                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" \${vehicle.is_active ? 'checked' : ''}>
+                                            <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" ${vehicle.is_active ? 'checked' : ''}>
                                             <label class="form-check-label">Kendaraan Aktif</label>
                                         </div>
                                     </div>

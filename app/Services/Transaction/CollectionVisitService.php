@@ -254,7 +254,8 @@ class CollectionVisitService
         }
 
         try {
-            $capturedAt = Carbon::parse($value)->utc();
+            // Simpan dalam zona waktu aplikasi; Eloquent menyimpan jam apa adanya tanpa konversi
+            $capturedAt = Carbon::parse($value)->timezone(config('app.timezone'));
         } catch (\Throwable) {
             return null;
         }

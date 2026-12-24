@@ -230,7 +230,7 @@
                 dan tercetak di foto persis seperti yang terlihat.
             </small>
 
-            <a class="fs-sm" data-bs-toggle="collapse" href="#galleryUpload" role="button" aria-expanded="false">
+            <a class="fs-sm" data-bs-toggle="collapse" href="#photoForm" role="button" aria-expanded="false" aria-controls="photoForm">
                 <i class="fas fa-images me-1"></i> Atau unggah dari galeri (foto yang sudah ber-GPS)
             </a>
             <form action="{{ route('transaction.visits.photos.store', $visit) }}" method="POST" enctype="multipart/form-data" id="photoForm" class="collapse mt-2">

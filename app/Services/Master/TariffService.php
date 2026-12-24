@@ -22,6 +22,9 @@ class TariffService
             ->addColumn('vehicle_type_name', function (Tariff $tariff) {
                 return $tariff->vehicleType ? $tariff->vehicleType->name : '-';
             })
+            ->editColumn('effective_date', function (Tariff $tariff) {
+                return $tariff->effective_date?->format('d/m/Y') ?? '-';
+            })
             ->editColumn('amount', function (Tariff $tariff) {
                 return 'Rp ' . number_format($tariff->amount, 0, ',', '.');
             })

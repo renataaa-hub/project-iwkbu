@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // WIB: status lunas, bulan menunggak, dan tanggal tagihan mengikuti tanggal di Jawa Timur.
+    // (UTC membuat pukul 00.00-07.00 WIB masih dihitung sebagai tanggal kemarin.)
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

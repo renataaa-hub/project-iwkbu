@@ -36,8 +36,9 @@ class Tariff extends Model
     {
         return [
             'amount' => 'decimal:2',
-            'effective_date' => 'date',
-            'end_date' => 'date',
+            // Format Y-m-d saat diserialisasi (form edit & tabel), bukan ISO UTC yang bisa bergeser sehari
+            'effective_date' => 'date:Y-m-d',
+            'end_date' => 'date:Y-m-d',
             'is_active' => 'boolean',
         ];
     }

@@ -128,7 +128,9 @@
             vehicleTypeOptions += `<option value="{{ $vt->id }}" ${tariff.vehicle_type_id == {{ $vt->id }} ? 'selected' : ''}>{{ $vt->name }}</option>`;
         @endforeach
 
-        let formattedAmount = formatRupiah(tariff.amount.toString());
+        // amount dari server berbentuk desimal ("35000.00"); ambil bilangan bulatnya dulu,
+        // karena server membuang semua karakter selain angka (35000.00 -> 3500000)
+        let formattedAmount = formatRupiah(String(Math.round(parseFloat(tariff.amount) || 0)));
 
         let bsModalHtml = `
             <div class="modal fade" id="editModal" data-bs-backdrop="static" tabindex="-1">
@@ -151,15 +153,30 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Kode Tarif <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="code" value="${tariff.code}" required maxlength="50">
+                                    <input type="text" class="form-control" name="code" id="edit_code" required maxlength="50">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Tarif <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="name" id="edit_name" required maxlength="255">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Nominal Tarif (Rp) <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <span class="input-group-text">Rp</span>
-                                        <input type="text" class="form-control format-rupiah" name="amount" value="${tariff.amount}" required>
+                                        <input type="text" class="form-control format-rupiah" name="amount" id="edit_amount" value="${formattedAmount}" required>
                                     </div>
                                     <div class="form-text">Masukkan angka saja. Contoh: 150000</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Mulai Berlaku <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="effective_date" id="edit_effective_date" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Selesai Berlaku</label>
+                                        <input type="date" class="form-control" name="end_date" id="edit_end_date">
+                                        <small class="text-muted d-block mt-1">Kosongkan jika berlaku selamanya</small>
+                                    </div>
                                 </div>
                                 <div class="mb-3">
                                     <div class="form-check form-switch">
@@ -179,7 +196,13 @@
         `;
 
         $('#editModalContainer').html(bsModalHtml);
-        
+
+        // Isi lewat .val() agar tanda kutip di nama/kode tidak merusak HTML
+        $('#edit_code').val(tariff.code);
+        $('#edit_name').val(tariff.name);
+        $('#edit_effective_date').val(tariff.effective_date || '');
+        $('#edit_end_date').val(tariff.end_date || '');
+
         $('#edit_amount').on('keyup', function(){
             this.value = formatRupiah(this.value);
         });
