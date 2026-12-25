@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 use App\Models\Company;
 use App\Models\Vehicle;
 use App\Models\Billing;
+use App\Models\User;
+use App\Enums\UserRole;
 use App\Models\BillingItem;
 use App\Enums\BillingStatus;
 use App\Enums\CollectionVisitStatus;
@@ -60,6 +62,11 @@ class MigrateBillingsCommand extends Command
             $skippedProtected = 0;
             $periodCode = now()->format('Ym');
 
+            // Penerbit tagihan otomatis: pengguna yang menjalankan (jika ada), atau Super Admin pertama.
+            // Tidak memakai ID tetap, supaya tagihan tetap terbentuk walau akun ber-ID 1 sudah tidak ada.
+            $generatedBy = auth()->id()
+                ?? User::role(UserRole::SUPER_ADMIN->value)->orderBy('id')->value('id');
+
             foreach ($companies as $company) {
                 if ($ongoingCompanyIds->has($company->id) || $activeProtectedCompanyIds->has($company->id)) {
                     $skippedProtected++;
@@ -109,7 +116,7 @@ class MigrateBillingsCommand extends Command
                     'paid_amount' => 0,
                     'outstanding_amount' => $total,
                     'status' => BillingStatus::UNPAID->value,
-                    'generated_by' => 1,
+                    'generated_by' => $generatedBy,
                     'generated_at' => now(),
                     'notes' => 'Migrasi Data Pembayaran',
                 ]);

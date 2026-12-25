@@ -3,6 +3,7 @@
 namespace App\Services\Transaction;
 
 use App\Enums\BillingStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Billing;
 use App\Models\Vehicle;
 use App\Repositories\Contracts\BillingRepositoryInterface;
@@ -140,6 +141,9 @@ class BillingService
             }
             if ($billing->collectionVisit()->exists()) {
                 throw new \Exception("Tagihan yang sudah dicetak dan masuk proses kunjungan penagihan tidak dapat dibatalkan.");
+            }
+            if ($billing->payments()->where('status', PaymentStatus::PENDING)->exists()) {
+                throw new \Exception("Tagihan yang masih memiliki pembayaran menunggu verifikasi tidak dapat dibatalkan. Verifikasi atau tolak pembayaran tersebut terlebih dahulu.");
             }
             if ($billing->paid_amount > 0) {
                 throw new \Exception("Tagihan yang memiliki riwayat pembayaran tidak dapat dibatalkan. Silakan refund pembayaran terlebih dahulu.");

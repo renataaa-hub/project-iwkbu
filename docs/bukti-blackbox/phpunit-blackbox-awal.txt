@@ -1,0 +1,68 @@
+# Dijalankan 2026-12-25 02:14 | DB_CONNECTION=pgsql DB_DATABASE=iwkbu_blackbox (lokal 127.0.0.1)
+## Run 1: seluruh file
+PHPUnit 12.5.33 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.26
+Configuration: /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/phpunit.xml
+
+
+[BB-06b] flash success='Tagihan berhasil dibatalkan.' error=NULL status tagihan=CANCELLED
+
+[BB-24] sesudah reset: {"companies":0,"vehicles":0,"vehicle_types":0,"tariffs":0,"branches":0,"billings":0,"billing_items":0,"payments":0,"collection_visits":0,"collection_visit_vehicles":0,"document_uploads":0,"counters":0} users=4 roles=5 permissions=55 file visits=false documents=true payments=true
+
+
+[Pertanyaan 1] tagihan=0 item= total= harapan=200000
+Time: 00:03.773, Memory: 91.02 MB
+
+Blackbox (Tests\Feature\Blackbox)
+ ✔ Bb02 unggah selain excel dan lebih 10mb ditolak
+ ✔ Bb04 tagihan baru untuk perusahaan dengan tagihan aktif ditolak
+ ✔ Bb05 kirim formulir tagihan dua kali hanya satu tersimpan
+ ✔ Bb06a batalkan tagihan dengan pembayaran terverifikasi ditolak
+ ✘ Bb06b batalkan tagihan dengan pembayaran menunggu verifikasi ditolak
+   │
+   │ Session is missing expected key [error].
+   │ Failed asserting that false is true.
+   │
+   │ /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+   │ /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:1595
+   │ /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/tests/Feature/BlackboxTest.php:231
+   │
+ ✔ Bb07 cetak surat penagihan data terisi dan masuk on going
+ ✔ Bb08 verifikasi kurang sama lebih dari sisa tagihan
+ ✔ Bb09 bukti bayar lebih 5mb dan format lain ditolak
+ ✔ Bb10 finance menolak pembayaran dengan alasan
+ ✔ Bb15 petugas daftar ditolak sebelum aktif berhasil sesudahnya
+ ✔ Bb19 keterangan rusak sementara tersimpan dan terhitung di dashboard
+ ✔ Bb21 catat pembayaran kendaraan akhir berlaku tidak berubah
+ ✔ Bb22 tambah ubah hapus data master
+ ✔ Bb23 pengguna dinonaktifkan langsung keluar dari sesi
+ ✔ Bb24 reset data super admin dan peran lain ditolak
+ ✔ Bb25 ganti sandi lama salah lalu benar
+ ✘ Pertanyaan1 tagihan otomatis setelah excel dieksekusi
+   │
+   │ Failed asserting that actual size 0 matches expected size 1.
+   │
+   │ /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/tests/Feature/BlackboxTest.php:535
+   │
+
+FAILURES!
+Tests: 17, Assertions: 213, Failures: 2.
+{"tool":"phpunit","result":"failed","tests":17,"passed":15,"assertions":213,"duration_ms":3773,"failed":2,"failures":[{"test":"Tests\\Feature\\BlackboxTest::test_bb06b_batalkan_tagihan_dengan_pembayaran_menunggu_verifikasi_ditolak","file":"/Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/tests/Feature/BlackboxTest.php","line":219,"message":"Session is missing expected key [error].\nFailed asserting that false is true."},{"test":"Tests\\Feature\\BlackboxTest::test_pertanyaan1_tagihan_otomatis_setelah_excel_dieksekusi","file":"/Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/tests/Feature/BlackboxTest.php","line":515,"message":"Failed asserting that actual size 0 matches expected size 1."}]}
+
+## Run 2: pertanyaan 1 dijalankan sendiri (proses baru, pengguna pertama ber-ID 1)
+PHPUnit 12.5.33 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.26
+Configuration: /Users/ahmadnunu/Documents/KULIAH/SEMESTER 7/KP/KERJA/IWKBU/phpunit.xml
+
+
+
+[Pertanyaan 1] tagihan=1 item=N-1111-AA,N-2222-AA total=200000.00 harapan=200000
+Time: 00:01.325, Memory: 79.02 MB
+
+Blackbox (Tests\Feature\Blackbox)
+ ✔ Pertanyaan1 tagihan otomatis setelah excel dieksekusi
+
+OK (1 test, 10 assertions)
+{"tool":"phpunit","result":"passed","tests":1,"passed":1,"assertions":10,"duration_ms":1325}
