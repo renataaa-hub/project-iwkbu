@@ -1,0 +1,24 @@
+name: Deploy ke Railway
+
+# Berjalan setiap ada push/merge ke main, atau dijalankan manual dari tab Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Jika ada dua merge berdekatan, deploy yang lama dibatalkan dan yang terbaru dipakai.
+concurrency:
+  group: deploy-railway
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
+    env:
+      # Project token Railway (environment production), disimpan di repo Settings > Secrets > Actions.
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy service iwkbu-app
+        run: railway up --service iwkbu-app --ci
